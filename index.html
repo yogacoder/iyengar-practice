@@ -28,6 +28,8 @@ button{font-family:inherit;cursor:pointer}
 .open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0 8px 0 0;height:100%;text-align:left;color:inherit}
 .thumb{width:46px;height:54px;border-radius:8px;object-fit:cover;flex:none;background:var(--card)}
 .ph{display:flex;align-items:center;justify-content:center;font-family:'Lora',serif;font-size:22px;color:rgba(27,43,75,.38)}
+.thumb,.timg,.pvthumb{background:#F7F3E8}
+html:not([data-look]) .ph{background:#F7F3E8!important;box-shadow:inset 0 0 0 1px #E6E0D2}
 .txt{flex:1;min-width:0}
 .nm{font-family:'Lora',serif;font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sb{font-size:13px;color:var(--mid);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -270,7 +272,6 @@ html[data-look] .lgf textarea{background:var(--rowbg);color:var(--ink);color-sch
   <button class="add" id="addbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add pose</button>
   <div class="sw"><span>Include posture prompts in the PDF</span><button id="cuesw" role="switch" aria-checked="true" aria-label="Include posture prompts in the PDF"></button></div>
   <div class="rowtools"><button class="btn s" id="rowbtn">Copy as sheet row</button></div>
-  <a class="slink" href="student/">Student practice app</a>
 </div>
 <div id="toast"><span id="toastt"></span><button id="undo">Undo</button></div>
 <div class="bar"><div class="in">
@@ -1203,7 +1204,14 @@ $('#pv .vopt').addEventListener('click',function(e){
 });
 function openPV(){if(!state.items.length)return;pvApply();doneSet={};lg.start=Date.now();lg.logged=null;pvLogUpd();pvOpen=true;pvRender();document.body.classList.add('pv-open');$('#pv').scrollTop=0;wake();updWake()}
 function closePV(){pvOpen=false;document.body.classList.remove('pv-open');unwake()}
-$('#practise').addEventListener('click',openPV);
+/* Practise runs in the student app, so there is one practice screen, not two. The plan is passed through the browser's own storage (same address). */
+$('#practise').addEventListener('click',function(){
+  if(!state.items.length)return;
+  var h={v:2,mode:'practise',at:Date.now(),title:state.title.trim()||'Class plan',
+    poses:state.items.map(function(it){return {id:it.id,props:it.props.slice(),hold:it.hold||'',note:it.note||''}})};
+  try{localStorage.setItem('iv-handoff-v1',JSON.stringify(h))}catch(e){toast("Couldn't open the practice screen in this browser.");return}
+  location.href='student/';
+});
 $('#pvx').addEventListener('click',closePV);
 $('#wksw').addEventListener('click',function(){wantWake=!wantWake;if(wantWake)wake();else unwake();updWake()});
 $('#pvlist').addEventListener('click',function(e){var r=e.target.closest('.pvrow');if(!r)return;var u=r.getAttribute('data-u');doneSet[u]=!doneSet[u];r.classList.toggle('done',!!doneSet[u])});
@@ -1270,7 +1278,7 @@ function lgRender(){
 }
 function openLG(){lg.armed=null;lgRender();document.body.classList.add('lg-open');$('#lgv').scrollTop=0}
 function closeLG(){document.body.classList.remove('lg-open')}
-$('#lgopen').addEventListener('click',openLG);
+$('#lgopen').addEventListener('click',function(){location.href='student/'});   /* the practice log lives in the student app now */
 $('#lgx').addEventListener('click',closeLG);
 $('#lgv .lgtabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;lg.tab=b.getAttribute('data-tab');if(lg.tab==='cal'&&!lg.sel){var d=lgSorted()[0];if(d){lg.sel=d.when.slice(0,10);lg.month={y:+lg.sel.slice(0,4),m:+lg.sel.slice(5,7)-1}}}lgRender()});
 function lgShare(e){
