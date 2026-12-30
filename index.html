@@ -197,6 +197,7 @@ body.lgm-open #lgm{display:flex}
 #lgt{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:var(--navy);color:var(--onacc,#fff);border-radius:14px;padding:11px 16px;font-size:14px;opacity:0;pointer-events:none;transition:all .2s;z-index:80;max-width:92vw;text-align:center}
 #lgt.show{opacity:1;transform:translate(-50%,0)}
 #pvlog{margin-top:20px;width:100%;flex:none}
+#pvstu{margin-top:20px;width:100%;flex:none}
 html[data-look] .lgf input{background:var(--rowbg);color:var(--ink);color-scheme:dark}
 html[data-look] .lga button.arm{color:#fff}
 
@@ -278,7 +279,7 @@ html[data-look] .lgf textarea{background:var(--rowbg);color:var(--ink);color-sch
   <button class="btn p" id="export">Export as PDF</button>
 </div></div>
 <div id="pv" role="dialog" aria-label="Practice view"><div class="in"><div class="pvtop"><h2 id="pvt"></h2><button class="pvx" id="pvx">Close</button></div><div class="wk"><span id="wkt">Keep screen on</span><button id="wksw" role="switch" aria-checked="true">On</button></div><div class="vopt"><div class="grp"><span class="lbl">TEXT</span><button class="chip" data-sz="s">S</button><button class="chip" data-sz="m">M</button><button class="chip" data-sz="l">L</button></div><div class="grp"><span class="lbl">SHOW</span><button class="chip" data-tg="img">Images</button><button class="chip" data-tg="cues">Prompts</button></div><div class="grp looks2"><span class="lbl">LOOK</span><button class="chip" data-look="">Light</button><button class="chip" data-look="warm">Warm</button><button class="chip" data-look="navy">Navy</button><button class="chip" data-look="black">Black</button></div></div>
-<div id="pvlist"></div><div class="pvhint">Tap a pose to tick it off.</div><button class="btn p" id="pvlog">Log this practice</button></div></div>
+<div id="pvlist"></div><div class="pvhint">Tap a pose to tick it off.</div><button class="btn p" id="pvstu">Log in the student app</button><button class="btn s" id="pvlog" style="margin-top:10px">Log this practice</button></div></div>
 <div id="lgv" role="dialog" aria-label="Practice log"><div class="in"><div class="pvtop"><h2>Practice log</h2><button class="pvx" id="lgx">Close</button></div>
 <div class="lgstats" id="lgstats"></div>
 <div class="lgtabs"><button class="chip" data-tab="list">List</button><button class="chip" data-tab="cal">Calendar</button></div>
@@ -975,32 +976,40 @@ $('#grid').addEventListener('click',function(e){
   save();gridRefresh(t,id);
 });
 
-/* copy the plan as one row for the student app's Plans tab */
-var rwType='class';
+/* copy a practice as one row for the student app's Plans tab: the current plan, or any logged practice */
+var rwType='class',rwSrc=null;
 function clean(x){return String(x||'').replace(/[;|\t\r\n]+/g,' ').replace(/\s+/g,' ').trim()}
 function cell(x){x=String(x==null?'':x).replace(/[\t\r\n]+/g,' ');return /"/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}
+function minsOf(items){var t=0;items.forEach(function(i){t+=secs(i.hold)});return Math.max(1,Math.round(t/60))}
+function planSrc(){return {title:state.title,date:state.date,log:false,items:state.items.map(function(i){return {id:i.id,props:i.props,hold:i.hold,note:i.note}}),mins:mins()}}
+function logSrc(e){
+  var ticked=lgTicks(e)>=0;
+  var items=e.poses.filter(function(p){return byId[p.id]&&(!ticked||p.done===true)}).map(function(p){return {id:p.id,props:p.props||[],hold:p.hold||'',note:''}});
+  return {title:e.title,date:'',log:true,items:items,mins:e.mins||minsOf(items)};
+}
 function sheetRow(type,minutes,note){
-  var poses=state.items.map(function(it){
+  var poses=rwSrc.items.map(function(it){
     var f=[String(it.id),it.props.join('+'),it.hold||'',clean(it.note)];
     while(f.length>1&&f[f.length-1]==='')f.pop();
     return f.join('|');
   }).join('; ');
-  return [type==='class'?state.date:'',type,clean(state.title)||'Practice',minutes,poses,clean(note)].map(cell).join('\t');
+  return [type==='class'?rwSrc.date:'',type,clean(rwSrc.title)||'Practice',minutes,poses,clean(note)].map(cell).join('\t');
 }
 function rwSetType(t){rwType=t;[].forEach.call(document.querySelectorAll('#rwtype .chip'),function(c){c.classList.toggle('on',c.getAttribute('data-t')===t)});$('#rwerr').textContent=''}
-$('#rowbtn').addEventListener('click',function(){
-  if(!state.items.length){toast('Add some poses first');return}
-  rwSetType(state.date?'class':'starter');$('#rwmins').value=mins();$('#rwnote').value='';
+function openRw(src,type){
+  if(!src.items.length){(src.log?lgToast:toast)('No poses to copy');return}
+  rwSrc=src;rwSetType(type);$('#rwmins').value=src.mins;$('#rwnote').value='';
   document.body.classList.add('rwm-open');
-});
+}
+$('#rowbtn').addEventListener('click',function(){var src=planSrc();openRw(src,src.date?'class':'starter')});
 $('#rwtype').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(b)rwSetType(b.getAttribute('data-t'))});
 $('#rwcancel').addEventListener('click',function(){document.body.classList.remove('rwm-open')});
 $('#rwcopy').addEventListener('click',function(){
   var m=parseInt($('#rwmins').value,10);
-  if(rwType==='class'&&!state.date){$('#rwerr').textContent='Add the class date at the top of the plan first, or choose Starter.';return}
+  if(rwType==='class'&&!rwSrc.date){$('#rwerr').textContent=rwSrc.log?'Class rows need a date. Choose Starter, or build this practice in the plan with a date.':'Add the class date at the top of the plan first, or choose Starter.';return}
   if(!(m>0)){$('#rwerr').textContent='Add the minutes.';return}
-  var row=sheetRow(rwType,m,$('#rwnote').value);
-  function ok(){document.body.classList.remove('rwm-open');toast('Row copied. Paste it into the Plans tab.')}
+  var row=sheetRow(rwType,m,$('#rwnote').value),say=rwSrc.log?lgToast:toast;
+  function ok(){document.body.classList.remove('rwm-open');say('Row copied. Paste it into the Plans tab.')}
   function fallback(){var ta=document.createElement('textarea');ta.value=row;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.select();var d=false;try{d=document.execCommand('copy')}catch(x){}ta.remove();if(d)ok();else $('#rwerr').textContent='Copy was blocked. Try again, or use a different browser.'}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(row).then(ok,fallback);else fallback();
 });
@@ -1221,7 +1230,7 @@ function lgCard(e){
   if(open){
     h+=e.poses.map(function(p,i){var s=(p.props||[]).concat(p.hold?[p.hold]:[]).join(' · ');return '<div class="lgp'+(tr&&p.done!==true?' skip':'')+'">'+(i+1)+'. '+esc(p.name)+(s?' <small>'+esc(s)+'</small>':'')+'</div>'}).join('');
     if(e.note)h+='<div class="lgn">'+esc(e.note)+'</div>';
-    h+='<div class="lga"><button data-a="share">Share</button><button data-a="del"'+(lg.armed===e.id?' class="arm"':'')+'>'+(lg.armed===e.id?'Tap again to delete':'Delete')+'</button></div>';
+    h+='<div class="lga"><button data-a="row">Copy as sheet row</button><button data-a="share">Share</button><button data-a="del"'+(lg.armed===e.id?' class="arm"':'')+'>'+(lg.armed===e.id?'Tap again to delete':'Delete')+'</button></div>';
   }
   return h+'</div>';
 }
@@ -1277,6 +1286,7 @@ $('#lgbody').addEventListener('click',function(ev){
   var c=ev.target.closest('.lge');if(!c)return;var id=c.getAttribute('data-id'),e=lg.entries.filter(function(x){return x.id===id})[0];if(!e)return;
   var a=ev.target.closest('[data-a]');
   if(a){
+    if(a.getAttribute('data-a')==='row'){openRw(logSrc(e),'starter');return}
     if(a.getAttribute('data-a')==='share'){lgShare(e);return}
     if(lg.armed===id){lg.entries=lg.entries.filter(function(x){return x.id!==id});lg.armed=null;lg.open=null;lgSave();lgRender();lgToast('Entry deleted')}
     else{lg.armed=id;lgRender()}
@@ -1297,6 +1307,14 @@ function openLogDlg(){
 }
 function closeLogDlg(){document.body.classList.remove('lgm-open')}
 $('#pvlog').addEventListener('click',openLogDlg);
+/* hand this practice to the student app (same address, so it is passed through the browser's own storage, never sent anywhere) */
+$('#pvstu').addEventListener('click',function(){
+  var any=state.items.some(function(i){return doneSet[i.uid]});
+  var h={v:1,at:Date.now(),title:state.title.trim()||'Class plan',mins:Math.min(300,Math.max(1,Math.round((Date.now()-lg.start)/60000))),
+    poses:state.items.map(function(it){return {id:it.id,props:it.props.slice(),hold:it.hold||'',done:any?!!doneSet[it.uid]:true}})};
+  try{localStorage.setItem('iv-handoff-v1',JSON.stringify(h))}catch(e){toast("Couldn't pass this to the student app. Log it here instead.");return}
+  location.href='student/';
+});
 $('#lgcancel').addEventListener('click',closeLogDlg);
 $('#lgm').addEventListener('click',function(e){if(e.target===this)closeLogDlg()});
 $('#lgfeel').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;var f=+b.getAttribute('data-f');lg.feel=lg.feel===f?0:f;feelUpd()});
