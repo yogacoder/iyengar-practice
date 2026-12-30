@@ -237,6 +237,22 @@ body.im-open{overflow:hidden}body.im-open #imv{display:block}
 .imdet .acts button.on{background:#C0392B;border-color:#C0392B;color:#fff}
 html[data-look] .imin{background:var(--rowbg);color:var(--ink);color-scheme:dark}
 html[data-look] .imdet .acts button.on{color:#fff}
+
+.tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.badge .cn{font-size:12px;font-weight:700;line-height:1;color:#1B2B4B;font-family:'Roboto',sans-serif}
+.tile.lp .timg{transform:scale(.96);transition:transform .15s}
+.sh .hint{margin:8px 2px 0}
+.rowtools{display:flex;gap:10px;margin-top:14px}
+.rowtools .btn{height:44px;font-size:14px}
+a.slink{display:block;text-align:center;margin:18px 0 0;font-size:14px;color:var(--navy);text-decoration:underline}
+#rwm{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}
+body.rwm-open #rwm{display:flex}
+#rwm .box{background:var(--cream);color:var(--ink);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+#rwm h3{margin:0 0 4px;font-family:'Lora',serif;font-weight:400;font-size:22px}
+#rwm .sum{font-size:14px;color:var(--mid);margin-bottom:14px}
+#rwm .err{font-size:13px;color:#C0392B;margin:0 0 10px;min-height:0}
+.lgf textarea{width:100%;border:1px solid var(--rule);border-radius:12px;background:#fff;padding:10px 12px;font:inherit;font-size:15px;font-weight:300;color:var(--ink);resize:none}
+html[data-look] .lgf textarea{background:var(--rowbg);color:var(--ink);color-scheme:dark}
 </style>
 </head>
 <body>
@@ -252,6 +268,8 @@ html[data-look] .imdet .acts button.on{color:#fff}
   <p class="hint">Drag the handle to reorder. Press and hold a pose to remove it.</p>
   <button class="add" id="addbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add pose</button>
   <div class="sw"><span>Include posture prompts in the PDF</span><button id="cuesw" role="switch" aria-checked="true" aria-label="Include posture prompts in the PDF"></button></div>
+  <div class="rowtools"><button class="btn s" id="rowbtn">Copy as sheet row</button></div>
+  <a class="slink" href="student/">Student practice app</a>
 </div>
 <div id="toast"><span id="toastt"></span><button id="undo">Undo</button></div>
 <div class="bar"><div class="in">
@@ -281,6 +299,12 @@ html[data-look] .imdet .acts button.on{color:#fff}
 <div class="lgf"><label>HOW IT FELT</label><div class="feel" id="lgfeel"><button class="chip" data-f="1">1</button><button class="chip" data-f="2">2</button><button class="chip" data-f="3">3</button><button class="chip" data-f="4">4</button><button class="chip" data-f="5">5</button></div></div>
 <div class="lgf"><label for="lgnote">NOTE</label><textarea id="lgnote" rows="3" placeholder="What came up, what to repeat, what to avoid" maxlength="1000"></textarea></div>
 <div class="lgbtns"><button class="btn s" id="lgcancel">Cancel</button><button class="btn p" id="lgsave">Save to log</button></div></div></div>
+<div id="rwm" role="dialog" aria-label="Copy as sheet row"><div class="box"><h3>Copy as sheet row</h3><div class="sum">For the Plans tab in your pose sheet. Paste into column A of a new row.</div>
+<div class="lgf"><label>TYPE</label><div class="feel" id="rwtype"><button class="chip on" data-t="class">Class</button><button class="chip" data-t="starter">Starter</button></div></div>
+<div class="lgf2"><div class="lgf"><label for="rwmins">MINUTES</label><input id="rwmins" type="number" min="1" max="300" inputmode="numeric"></div></div>
+<div class="lgf"><label for="rwnote">NOTE FOR STUDENTS (OPTIONAL)</label><textarea id="rwnote" rows="2" maxlength="300" placeholder="Shown on the student's home screen"></textarea></div>
+<div class="err" id="rwerr" role="alert"></div>
+<div class="lgbtns"><button class="btn s" id="rwcancel">Cancel</button><button class="btn p" id="rwcopy">Copy row</button></div></div></div>
 <div id="lgt" role="status"></div>
 <div id="back"></div>
 <div id="sheet" role="dialog" aria-label="Pose library">
@@ -289,6 +313,7 @@ html[data-look] .imdet .acts button.on{color:#fff}
     <div class="shh"><h2>Add poses</h2><button id="done">Done</button></div>
     <input id="q" type="search" placeholder="Search by name" aria-label="Search poses" autocomplete="off">
     <div id="fchips"></div>
+    <p class="hint">Tap to add or remove. Press and hold to add a second one.</p>
   </div>
   <div id="gridwrap"><div id="grid"></div></div>
 </div>
@@ -784,7 +809,7 @@ function syncSheet(){
   }).catch(function(){render()});
 }
 function load(){
-  try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.items){var seen={};s.items=s.items.filter(function(i){if(seen[i.id])return false;seen[i.id]=1;return true});if(s.cues===undefined)s.cues=true;return s}}catch(e){}
+  try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.items){var seen={};s.items=s.items.filter(function(i){if(!i||!byId[i.id])return false;if(!i.uid||seen[i.uid])i.uid=uid();seen[i.uid]=1;return true});if(s.cues===undefined)s.cues=true;return s}}catch(e){}
   return {title:'Friday class',date:'',cues:true,items:[item(1,['Block'],'30 s'),item(3,['Block'],'30 s each side'),item(5,['Block','Belt'],'30 s each side'),item(8,['Block'],'20 s each side'),item(13,['Block'],'30 s each side'),item(42,['Blanket','Belt'],'3 min')]};
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
@@ -907,8 +932,8 @@ function buildGrid(){
   var rows=POSES.filter(function(p){return (filter<0||p[1]===filter)&&(!q||strip(p[2]).indexOf(q)>-1)}).sort(function(a,b){return FAMORDER.indexOf(a[1])-FAMORDER.indexOf(b[1])||a[0]-b[0]});
   $('#grid').innerHTML=rows.length?rows.map(function(p){
     var gs=imgSrc(p);var inner=gs?'<img'+(gs.indexOf('data:')===0?'':' data-rid="'+p[0]+'"')+' src="'+gs+'" alt="">':'<span>'+esc(p[2].charAt(0))+'</span><small>'+esc(FAMILIES[p[1]][1].toUpperCase())+'</small>';
-    var n=c[p[0]]?1:0;
-    return '<button class="tile'+(n?' has':'')+'" data-id="'+p[0]+'"><div class="timg'+(gs?'':' ph')+'" style="'+(gs?'':'background:'+TINTS[p[1]])+'">'+inner+'<span class="badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B2B4B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></div><div class="tn">'+esc(p[2])+(p[3]?'<i>optional</i>':'')+'</div></button>';
+    var n=c[p[0]]||0;
+    return '<button class="tile'+(n?' has':'')+'" data-id="'+p[0]+'"><div class="timg'+(gs?'':' ph')+'" style="'+(gs?'':'background:'+TINTS[p[1]])+'">'+inner+'<span class="badge">'+(n>1?'<b class="cn">'+n+'</b>':'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B2B4B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>')+'</span></div><div class="tn">'+esc(p[2])+(p[3]?'<i>optional</i>':'')+'</div></button>';
   }).join(''):'<div class="none">No poses match.</div>';
   $('#done').textContent='Done'+(state.items.length?' · '+state.items.length+' in plan':'');
 }
@@ -919,14 +944,65 @@ $('#done').addEventListener('click',closeSheet);
 $('#back').addEventListener('click',closeSheet);
 $('#q').addEventListener('input',function(e){query=e.target.value;buildGrid()});
 $('#fchips').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;filter=+b.getAttribute('data-f');buildChips();buildGrid()});
+/* tap adds or removes; press and hold adds a second instance of the same pose */
+var glp=null,gHeld=false;
+function gridCount(id){return state.items.filter(function(i){return i.id===id}).length}
+function gridRefresh(t,id){var n=gridCount(id);t.classList.toggle('has',n>0);var b=t.querySelector('.badge');
+  if(b)b.innerHTML=n>1?'<b class="cn">'+n+'</b>':'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1B2B4B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  $('#done').textContent='Done'+(state.items.length?' \u00b7 '+state.items.length+' in plan':'')}
+function gridCancel(){if(glp){clearTimeout(glp.t);glp.tile.classList.remove('lp');glp=null}}
+$('#grid').addEventListener('contextmenu',function(e){e.preventDefault()});
+$('#grid').addEventListener('pointerdown',function(e){
+  var t=e.target.closest('.tile');if(!t)return;gHeld=false;
+  glp={x:e.clientX,y:e.clientY,tile:t,t:setTimeout(function(){
+    var id=+t.getAttribute('data-id');t.classList.remove('lp');glp=null;gHeld=true;setTimeout(function(){gHeld=false},700);
+    if(navigator.vibrate)try{navigator.vibrate(20)}catch(x){}
+    state.items.push(item(id));save();gridRefresh(t,id);
+  },550)};
+  t.classList.add('lp');
+});
+$('#grid').addEventListener('pointermove',function(e){if(glp&&Math.hypot(e.clientX-glp.x,e.clientY-glp.y)>8)gridCancel()});
+$('#grid').addEventListener('pointerup',gridCancel);
+$('#grid').addEventListener('pointercancel',gridCancel);
+$('#gridwrap').addEventListener('scroll',gridCancel);
 $('#grid').addEventListener('click',function(e){
   var t=e.target.closest('.tile');if(!t)return;
-  var id=+t.getAttribute('data-id');
-  var ex=state.items.filter(function(i){return i.id===id})[0];
-  if(ex){state.items.splice(state.items.indexOf(ex),1);t.classList.remove('has')}
-  else{state.items.push(item(id));t.classList.add('has')}
-  save();
-  $('#done').textContent='Done · '+state.items.length+' in plan';
+  if(gHeld){gHeld=false;return}
+  var id=+t.getAttribute('data-id'),last=null;
+  state.items.forEach(function(i){if(i.id===id)last=i});
+  if(last){state.items.splice(state.items.indexOf(last),1)}
+  else state.items.push(item(id));
+  save();gridRefresh(t,id);
+});
+
+/* copy the plan as one row for the student app's Plans tab */
+var rwType='class';
+function clean(x){return String(x||'').replace(/[;|\t\r\n]+/g,' ').replace(/\s+/g,' ').trim()}
+function cell(x){x=String(x==null?'':x).replace(/[\t\r\n]+/g,' ');return /"/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}
+function sheetRow(type,minutes,note){
+  var poses=state.items.map(function(it){
+    var f=[String(it.id),it.props.join('+'),it.hold||'',clean(it.note)];
+    while(f.length>1&&f[f.length-1]==='')f.pop();
+    return f.join('|');
+  }).join('; ');
+  return [type==='class'?state.date:'',type,clean(state.title)||'Practice',minutes,poses,clean(note)].map(cell).join('\t');
+}
+function rwSetType(t){rwType=t;[].forEach.call(document.querySelectorAll('#rwtype .chip'),function(c){c.classList.toggle('on',c.getAttribute('data-t')===t)});$('#rwerr').textContent=''}
+$('#rowbtn').addEventListener('click',function(){
+  if(!state.items.length){toast('Add some poses first');return}
+  rwSetType(state.date?'class':'starter');$('#rwmins').value=mins();$('#rwnote').value='';
+  document.body.classList.add('rwm-open');
+});
+$('#rwtype').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(b)rwSetType(b.getAttribute('data-t'))});
+$('#rwcancel').addEventListener('click',function(){document.body.classList.remove('rwm-open')});
+$('#rwcopy').addEventListener('click',function(){
+  var m=parseInt($('#rwmins').value,10);
+  if(rwType==='class'&&!state.date){$('#rwerr').textContent='Add the class date at the top of the plan first, or choose Starter.';return}
+  if(!(m>0)){$('#rwerr').textContent='Add the minutes.';return}
+  var row=sheetRow(rwType,m,$('#rwnote').value);
+  function ok(){document.body.classList.remove('rwm-open');toast('Row copied. Paste it into the Plans tab.')}
+  function fallback(){var ta=document.createElement('textarea');ta.value=row;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.select();var d=false;try{d=document.execCommand('copy')}catch(x){}ta.remove();if(d)ok();else $('#rwerr').textContent='Copy was blocked. Try again, or use a different browser.'}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(row).then(ok,fallback);else fallback();
 });
 
 $('#cuesw').addEventListener('click',function(){state.cues=!state.cues;save();render()});
