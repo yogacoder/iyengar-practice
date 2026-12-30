@@ -93,12 +93,12 @@ div.thumb{display:flex;align-items:center;justify-content:center;font-family:Lor
 var CFG = {
   backend: 'https://script.google.com/macros/s/AKfycbz--Ilg6KJ3cwdhBE9gWd3TM18lkuouNh03i_aEB00pVcqvofxkIovhpOZpyfrtI2PQ/exec',
   sheetBase: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTZT2hXVn0mD9YX4YD-Ty_GpC3JyGYBFvi4z7B2_XV-SnOT4K6xb4nYfTKguMsvU0ZoItnY3nUVocV9/pub',
-  gids: { poses: '653169278', plans: '', reading: '', kit: '' },   // fill in as the tabs are published
+  gids: { poses: '653169278', plans: '1023111212', reading: '1973090009', kit: '154481420' },
   imgBase: 'https://yogacoder.github.io/iyengar-practice/poses/',
   email: 'iyengarnorwich@proton.me',
   phoneShow: '07888 655342',
   whatsapp: '447888655342',
-  version: '1.0'
+  version: '1.0.3'
 };
 
 /* ---------- Poses (built in, so the app opens before the sheet loads) ---------- */
@@ -135,6 +135,10 @@ function toMonthKey(s) { // 2027-01, 2027-01-01, 01/01/2027, January 2027, Jan-2
   s = String(s || '').trim(); var m;
   if ((m = /^(\d{4})-(\d{2})/.exec(s))) return m[1] + '-' + m[2];
   if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s))) return m[3] + '-' + ('0' + m[2]).slice(-2);
+  if ((m = /^([A-Za-z]{3,})$/.exec(s))) {  // a month name with no year, e.g. "January": that month in any year
+    var j = MONTHS.map(function (x) { return x.slice(0, 3).toLowerCase(); }).indexOf(m[1].slice(0, 3).toLowerCase());
+    if (j > -1) return '--' + ('0' + (j + 1)).slice(-2);
+  }
   if ((m = /^([A-Za-z]{3,})[\s\-]+(\d{2,4})$/.exec(s))) {
     var i = MONTHS.map(function (x) { return x.slice(0, 3).toLowerCase(); }).indexOf(m[1].slice(0, 3).toLowerCase());
     var y = +m[2]; if (y < 100) y += 2000;
@@ -165,6 +169,7 @@ function table(rows) { // array of objects keyed by lower-case header
 }
 
 /* ---------- State ---------- */
+var HANDOFF = 'iv-handoff-v1';
 var K = { id: 'ivs-id-v1', log: 'ivs-log-v1', kit: 'ivs-kit-v1', theme: 'ivs-theme-v1', cache: 'ivs-cache-v1', bak: 'ivs-backup-v1' };
 var DATA = { plans: [], reading: [], kit: [], eng: {}, imgfile: {}, loaded: false, demo: false };
 var S = {
@@ -246,7 +251,9 @@ function parsePlans(rows) {
 }
 function parseReading(rows) {
   return rows.map(function (r) {
-    return { section: (r['section'] || '').toLowerCase(), month: toMonthKey(r['month']), title: r['title'] || '', author: r['author'] || '', passage: r['passage'] || '', note: r['note'] || '', tag: r['tag'] || '', order: +r['order'] || 999 };
+    var sec = (r['section'] || '').trim(), mk = toMonthKey(r['month']), low = sec.toLowerCase();
+    var kind = low === 'list' ? 'list' : (low === 'month' || mk) ? 'month' : 'list';
+    return { section: kind, sec: (low === 'month' || low === 'list') ? '' : sec, month: mk, title: r['title'] || '', author: r['author'] || '', passage: r['passage'] || '', note: r['note'] || '', tag: r['tag'] || '', order: +r['order'] || 999 };
   }).filter(function (r) { return r.title; });
 }
 function parseKit(rows) {
@@ -327,13 +334,15 @@ function planMins(p) {
   var s = 0; p.poses.forEach(function (x) { var h = holdInfo(x.hold); s += h ? h.secs * h.sides : 30; });
   return Math.max(1, Math.round(s / 60));
 }
-function kitFor(name) { return DATA.kit.filter(function (k) { return strip(k.prop) === strip(name); })[0]; }
-function orderLink(name) {
-  var k = kitFor(name), text = (k && k.order) || ("Hello Vicky, I'd like to order a " + name.toLowerCase() + '. Could you tell me the price and how to pay?');
+var ALIAS = { Block: /block|brick/, Belt: /belt|strap/, Bolster: /bolster/, Blanket: /blanket/, Chair: /chair/, Wall: /\bwall\b|rope/ };
+function canon(prop) { var t = strip(prop); for (var n in ALIAS) { if (ALIAS[n].test(t)) return n; } return prop; }
+function kitRows(name) { return DATA.kit.filter(function (k) { return canon(k.prop) === name; }); }
+function orderLink(k) {
+  var text = k.order || ("Hello Vicky, I'd like to order: " + k.prop + (k.price ? ' (' + k.price + ')' : '') + '. Could you tell me how to pay and when I can collect it?');
   return 'https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent(text);
 }
 function owned() { return lsGet(K.kit, {}); }
-function monthPick() { var m = ldate().slice(0, 7); return DATA.reading.filter(function (r) { return r.section === 'month' && r.month === m; })[0]; }
+function monthPick() { var m = ldate().slice(0, 7), mm = '--' + m.slice(5); return DATA.reading.filter(function (r) { return r.section === 'month' && (r.month === m || r.month === mm); })[0]; }
 function readingList() { return DATA.reading.filter(function (r) { return r.section === 'list'; }).sort(function (a, b) { return a.order - b.order; }); }
 
 /* ---------- Rendering ---------- */
@@ -400,7 +409,7 @@ function vHome() {
     '<div class="small">If you have an injury or a health condition, check with me or your doctor before you practise.</div></div></div>';
   if (plan && planProps(plan).length) out += '<div class="sec"><div class="eyebrow">What you need for this practice</div>' + propsList(planProps(plan)) + '<div class="note">Props keep you safe in each pose, so I do not suggest substitutes. I can order the right ones for you.</div></div>';
   var mp = monthPick();
-  if (mp) out += '<div class="sec"><div class="eyebrow">Reading</div><div class="hero"><div class="eyebrow">This month · ' + MONTHS[+mp.month.slice(5, 7) - 1] + '</div><h2 style="font-size:20px;line-height:26px">' + esc(mp.title) + (mp.passage ? ': ' + esc(mp.passage) : '') + '</h2>' + (mp.note ? '<div class="meta">' + esc(mp.note) + '</div>' : '') + '</div><button class="link" data-act="go" data-v="reading">See the reading list</button></div>';
+  if (mp) out += '<div class="sec"><div class="eyebrow">Reading</div><div class="hero"><div class="eyebrow">This month · ' + MONTHS[+mp.month.slice(5, 7) - 1] + '</div><h2 style="font-size:20px;line-height:26px">' + esc(mp.title) + (mp.passage ? ': ' + esc(mp.passage) : '') + '</h2>' + (mp.sec ? '<div class="meta">' + esc(mp.sec) + '</div>' : '') + (mp.note ? '<div class="meta">' + esc(mp.note) + '</div>' : '') + '</div><button class="link" data-act="go" data-v="reading">See the reading list</button></div>';
   out += '<div class="sec"><div class="eyebrow">Guidance from me</div><div class="note"><h2 style="margin-bottom:6px">' + (id && id.plan === 'Guided' ? 'You are on guided practice' : 'A plan shaped for you') + '</h2>' +
     (id && id.plan === 'Guided' ? 'I look at your practice each week and send notes and your next plan on WhatsApp.' : 'I look at your practice each week and send notes and the next plan. This is a paid option for people who come to class.') +
     '<div style="margin-top:10px"><a class="btn ghost" href="https://wa.me/' + CFG.whatsapp + '" target="_blank" rel="noopener">Message me on WhatsApp</a></div></div></div>';
@@ -408,12 +417,19 @@ function vHome() {
   return out;
 }
 
-function propRow(name, compact) {
-  var k = kitFor(name), have = owned()[name], canOrder = k && (k.rec || k.order);
-  return '<div class="li"><div class="t"><div class="n">' + esc(name) + '</div>' + (!compact && k && k.use ? '<div class="s">' + esc(k.use) + '</div>' : '') +
-    (!compact && k && k.rec ? '<div class="s">' + esc(k.rec) + (k.price ? ' · ' + esc(k.price) : '') + '</div>' : '') + '</div>' +
-    '<button class="pill' + (have ? ' fill' : '') + '" data-act="have" data-p="' + esc(name) + '" aria-pressed="' + (have ? 'true' : 'false') + '">' + (have ? 'Have' : 'Not yet') + '</button>' +
-    (!have && canOrder ? '<a class="btn" style="min-height:44px" href="' + esc(orderLink(name)) + '" target="_blank" rel="noopener">Order from me</a>' : '') + '</div>';
+function propRow(name, compact) {   // compact: a prop a practice needs (by its standard name)
+  var rows = kitRows(name), have = owned()[name], k = rows[0], buy = '';
+  if (!have && rows.length === 1) buy = '<a class="btn" style="min-height:44px" href="' + esc(orderLink(k)) + '" target="_blank" rel="noopener">Order from me</a>';
+  else if (!have && rows.length > 1) buy = '<button class="btn" style="min-height:44px" data-act="go" data-v="props">See options</button>';
+  return '<div class="li"><div class="t"><div class="n">' + esc(name) + '</div>' + (rows.length ? '<div class="s">' + esc(rows.map(function (r) { return r.prop; }).join(' or ')) + '</div>' : '') + '</div>' +
+    '<button class="pill' + (have ? ' fill' : '') + '" data-act="have" data-p="' + esc(name) + '" aria-pressed="' + (have ? 'true' : 'false') + '">' + (have ? 'Have' : 'Not yet') + '</button>' + buy + '</div>';
+}
+function kitRow(k) {   // one thing from my shop, on the Props tab
+  var key = canon(k.prop), have = owned()[key];
+  return '<div class="li" style="align-items:flex-start;flex-wrap:wrap"><div class="t" style="min-width:60%"><div class="n">' + esc(k.prop) + '</div>' + (k.use ? '<div class="s">' + esc(k.use) + '</div>' : '') +
+    '<div class="s">' + esc([k.rec, k.price].filter(Boolean).join(' \u00b7 ')) + '</div></div>' +
+    '<button class="pill' + (have ? ' fill' : '') + '" data-act="have" data-p="' + esc(key) + '" aria-pressed="' + (have ? 'true' : 'false') + '">' + (have ? 'Have' : 'Not yet') + '</button>' +
+    (!have ? '<a class="btn" style="min-height:44px" href="' + esc(orderLink(k)) + '" target="_blank" rel="noopener">Order from me</a>' : '') + '</div>';
 }
 function propsList(names) { return '<div class="list">' + names.map(function (n) { return propRow(n, true); }).join('') + '</div>'; }
 
@@ -429,15 +445,15 @@ function vPlans() {
   return out + '</div><div style="height:36px"></div>' + nav();
 }
 function vProps() {
-  var out = header('Iyengar Victoria · Props', 'Props', 'The kit I recommend'), names = DATA.kit.map(function (k) { return k.prop; });
-  out += '<div class="sec" style="padding-top:14px">' + (names.length ? '<div class="list">' + names.map(function (n) { return propRow(n, false); }).join('') + '</div>' : '<div class="card"><h2>My recommended kit is on its way</h2><p style="margin-top:6px">I am putting it together. Message me if you would like advice before then.</p></div>') +
+  var out = header('Iyengar Victoria · Props', 'Props', 'The kit I recommend');
+  out += '<div class="sec" style="padding-top:14px">' + (DATA.kit.length ? '<div class="list">' + DATA.kit.map(kitRow).join('') + '</div>' : '<div class="card"><h2>My recommended kit is on its way</h2><p style="margin-top:6px">I am putting it together. Message me if you would like advice before then.</p></div>') +
     '<div class="note">Props keep you safe in each pose, so I do not suggest substitutes. Tap "Order from me" and I will send you the price and how to pay.</div></div><div style="height:36px"></div>' + nav();
   return out;
 }
 function vReading() {
   var out = header('Iyengar Victoria · Reading', 'Reading', ''), mp = monthPick(), l = readingList();
   out += '<div class="sec" style="padding-top:14px">';
-  if (mp) out += '<div class="hero"><div class="eyebrow">This month · ' + MONTHS[+mp.month.slice(5, 7) - 1] + '</div><h2 style="font-size:20px;line-height:26px">' + esc(mp.title) + '</h2>' + (mp.passage ? '<div class="meta">' + esc(mp.passage) + '</div>' : '') + (mp.note ? '<div class="meta">' + esc(mp.note) + '</div>' : '') + '</div>';
+  if (mp) out += '<div class="hero"><div class="eyebrow">This month · ' + MONTHS[+mp.month.slice(5, 7) - 1] + '</div><h2 style="font-size:20px;line-height:26px">' + esc(mp.title) + '</h2>' + (mp.sec ? '<div class="meta">' + esc(mp.sec) + '</div>' : '') + (mp.passage ? '<div class="meta">' + esc(mp.passage) + '</div>' : '') + (mp.note ? '<div class="meta">' + esc(mp.note) + '</div>' : '') + '</div>';
   out += l.length ? '<div class="eyebrow" style="margin-top:8px">Reading list</div><div class="list">' + l.map(function (r) { return '<div class="li"><div class="t"><div class="n" style="font-family:Lora,Georgia,serif;font-style:italic;font-weight:400;font-size:16px">' + esc(r.title) + '</div><div class="s">' + esc(r.author) + '</div></div>' + (r.tag ? '<span class="pill">' + esc(r.tag) + '</span>' : '') + '</div>'; }).join('') + '</div>' : (mp ? '' : '<div class="card"><h2>My reading list is on its way</h2></div>');
   return out + '</div><div style="height:36px"></div>' + nav();
 }
@@ -564,8 +580,9 @@ function startWithCode() {
   if (!/^VK-[A-Z0-9]{6}$/.test(code)) { S.welcomeErr = 'That code does not look right. It starts with VK- and has six more characters.'; render(); return; }
   if (!S.welcomeOk) { S.welcomeErr = 'Please tick the box to agree before you start.'; render(); return; }
   Backend.hello(code).then(function (r) {
-    if (r.ok) { S.id = { code: code, name: r.name, plan: r.plan, consent: ldate() }; lsSet(K.id, S.id); S.codeBad = false; S.view = 'home'; render(); flush(); }
-    else { S.welcomeErr = 'I could not recognise that code. Please check it, or message me.'; render(); }
+    if (r.ok) { S.id = { code: code, name: r.name, plan: r.plan, consent: ldate() }; lsSet(K.id, S.id); S.codeBad = false; S.view = 'home'; showPending(); render(); flush(); }
+    else if (r.error === 'code') { S.welcomeErr = 'I could not recognise that code. Please check it, or message me.'; render(); }
+    else { S.welcomeErr = 'I could not check your code just now. Please try again in a minute, or message me.'; render(); }
   }).catch(function () { S.welcomeErr = 'I could not reach the server. Please check your connection and try again.'; render(); });
 }
 
@@ -574,7 +591,7 @@ document.addEventListener('click', function (e) {
   var a = b.getAttribute('data-act');
   if (a === 'go') { S.view = b.getAttribute('data-v'); render(); window.scrollTo(0, 0); }
   else if (a === 'start') startWithCode();
-  else if (a === 'nocode') { S.id = { code: '', name: '', plan: 'Class', consent: '' }; lsSet(K.id, S.id); S.view = 'home'; render(); }
+  else if (a === 'nocode') { S.id = { code: '', name: '', plan: 'Class', consent: '' }; lsSet(K.id, S.id); S.view = 'home'; showPending(); render(); }
   else if (a === 'begin') beginPractice(b.getAttribute('data-k'));
   else if (a === 'share') {
     var url = location.origin + location.pathname + '?plan=' + encodeURIComponent(b.getAttribute('data-k'));
@@ -630,6 +647,20 @@ function importLog(file) {
   r.readAsText(file);
 }
 
+/* ---------- A practice handed over from the builder (same address, so it arrives through the browser's own storage) ---------- */
+function readHandoff() {
+  var h = lsGet(HANDOFF, null);
+  if (!h || !h.poses || Date.now() - (h.at || 0) > 864e5) { try { localStorage.removeItem(HANDOFF); } catch (e) {} return; }
+  var items = h.poses.filter(function (p) { return byId[p.id]; }).map(function (p) { return { id: p.id, st: p.done === false ? 'skip' : 'done' }; });
+  if (!items.length) { try { localStorage.removeItem(HANDOFF); } catch (e) {} return; }
+  S.pendingAf = { plan: { title: String(h.title || 'My practice').slice(0, 80) }, items: items, mins: Math.max(1, Math.min(300, +h.mins || 1)), feel: 4, mine: '', note: '', talk: false };
+}
+function showPending() {
+  if (!S.pendingAf || !S.id) return;
+  S.af = S.pendingAf; S.pendingAf = null; S.view = 'after';
+  try { localStorage.removeItem(HANDOFF); } catch (e) {}
+}
+
 /* ---------- Start ---------- */
 if (S.id && S.id.code) {
   Backend.hello(S.id.code).then(function (r) {
@@ -637,6 +668,8 @@ if (S.id && S.id.code) {
     render();
   }).catch(function () { flush(); });
 }
+readHandoff();
+showPending();
 loadData();
 render();
 window.__app = { S: S, DATA: DATA, getLog: getLog };
