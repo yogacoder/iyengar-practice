@@ -7,8 +7,8 @@
 <title>Iyengar Victoria: home practice</title>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F7F4EE;--card:#EFECE6;--ink:#1C1C1A;--mid:#4A4845;--rule:#DDD9D2;--navy:#1B2B4B;--onnavy:#FFFFFF;--onnavy2:rgba(255,255,255,.78);--btn:#F2E030;--onbtn:#1B2B4B;--sel:#1B2B4B;--onsel:#FFFFFF;--field:#FFFFFF;--tile:#DCE3EE}
-[data-theme=warm]{--bg:#1E1C19;--card:#2A2723;--ink:#E9E2D2;--mid:#A8A196;--rule:#3A362F;--navy:#2A2723;--onnavy:#E9E2D2;--onnavy2:#A8A196;--btn:#D8C95A;--onbtn:#1E1C19;--sel:#D8C95A;--onsel:#1E1C19;--field:#24211D;--tile:#3A362F}
+:root{--bg:#F7F4EE;--card:#EFECE6;--ink:#1C1C1A;--mid:#4A4845;--rule:#DDD9D2;--navy:#1B2B4B;--onnavy:#FFFFFF;--onnavy2:rgba(255,255,255,.78);--btn:#F2E030;--onbtn:#1B2B4B;--sel:#1B2B4B;--onsel:#FFFFFF;--field:#FFFFFF;--tile:#F7F3E8;--cls:#DCE3EE}
+[data-theme=warm]{--bg:#1E1C19;--card:#2A2723;--ink:#E9E2D2;--mid:#A8A196;--rule:#3A362F;--navy:#2A2723;--onnavy:#E9E2D2;--onnavy2:#A8A196;--btn:#D8C95A;--onbtn:#1E1C19;--sel:#D8C95A;--onsel:#1E1C19;--field:#24211D;--tile:#F7F3E8;--cls:#323849}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Roboto,system-ui,sans-serif;font-weight:300;font-size:14px;line-height:23px}
@@ -67,9 +67,9 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--sel)}
 .chk{display:flex;align-items:flex-start;gap:12px;font-size:14px;color:var(--ink);font-weight:400}
 .chk input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--sel)}
 .tile,img.pic{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:10px;background:var(--tile)}
-.tile{display:flex;align-items:center;justify-content:center;font-family:Lora,Georgia,serif;font-size:72px;color:var(--mid)}
+.tile{display:flex;align-items:center;justify-content:center;font-family:Lora,Georgia,serif;font-size:72px;color:#888480;box-shadow:inset 0 0 0 1px #E6E0D2}
 .thumb{width:48px;height:48px;border-radius:7px;object-fit:contain;background:var(--tile);flex:none}
-div.thumb{display:flex;align-items:center;justify-content:center;font-family:Lora,Georgia,serif;font-size:20px;color:var(--mid)}
+div.thumb{display:flex;align-items:center;justify-content:center;font-family:Lora,Georgia,serif;font-size:20px;color:#888480;box-shadow:inset 0 0 0 1px #E6E0D2}
 .full{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:20;padding-bottom:40px}
 .full>div{max-width:560px;margin:0 auto}
 .bar{height:4px;background:var(--rule);border-radius:2px;margin:0 24px}
@@ -80,6 +80,31 @@ div.thumb{display:flex;align-items:center;justify-content:center;font-family:Lor
 .small{font-size:12px;line-height:20px;color:var(--mid);font-weight:400}
 .demo{background:var(--btn);color:var(--onbtn);text-align:center;font-size:12px;font-weight:500;padding:6px}
 .err{border-left-color:#C0392B}
+.ent{display:block;width:100%;text-align:left;border:none;background:var(--card);color:var(--ink);border-radius:10px;padding:14px 16px;font:inherit;cursor:pointer;min-height:56px}
+.ent .n{display:block;font-size:15px;font-weight:500;color:var(--ink)}
+.ent .s{display:block;font-size:13px;color:var(--mid);font-weight:400;line-height:20px}
+.card.cls,.ent.cls{background:var(--cls)}
+.calh{display:flex;align-items:center;justify-content:space-between}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .wd{font-size:11px;color:var(--mid);padding:4px 0}
+.cd{min-height:44px;border-radius:8px;border:none;background:transparent;color:var(--ink);font:inherit;font-size:13px;position:relative;cursor:pointer}
+.cd.has::after{content:'';position:absolute;bottom:6px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:3px;background:var(--mid)}
+.cd.cls::after{background:var(--sel)}
+.cd.today{box-shadow:inset 0 0 0 1.5px var(--sel)}
+.cd.sel{background:var(--sel);color:var(--onsel)}
+.cd.sel::after{background:var(--onsel)}
+.thumb.lg{width:76px;height:76px}
+.prow{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:.5px solid var(--rule);cursor:pointer;min-height:44px}
+.prow .tx{flex:1;min-width:0}
+.prow .num{font-size:11px;letter-spacing:.14em;color:var(--mid);font-weight:500}
+.prow .nm{font-family:Lora,Georgia,serif;font-size:19px;line-height:26px;color:var(--ink)}
+.prow .dt{font-size:13px;color:var(--mid);font-weight:400;margin:2px 0 6px}
+.prow .cu{font-size:14px;line-height:22px;color:var(--ink);font-weight:400;margin:0 0 4px}
+.prow .nt{font-size:13px;line-height:21px;color:var(--mid);font-style:italic;margin:4px 0 0}
+.prow .ck{flex:none;width:30px;height:30px;border-radius:15px;border:1.5px solid var(--rule);display:flex;align-items:center;justify-content:center;color:var(--onsel);margin-top:2px}
+.prow.done .ck{background:var(--sel);border-color:var(--sel)}
+.prow.done .tx,.prow.done .thumb{opacity:.5}
+.cues p{margin:0 0 6px;color:var(--ink);font-weight:400;font-size:15px;line-height:24px}
 @media (prefers-reduced-motion:no-preference){.toast{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translate(-50%,8px)}}}
 </style>
 </head>
@@ -95,10 +120,11 @@ var CFG = {
   sheetBase: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTZT2hXVn0mD9YX4YD-Ty_GpC3JyGYBFvi4z7B2_XV-SnOT4K6xb4nYfTKguMsvU0ZoItnY3nUVocV9/pub',
   gids: { poses: '653169278', plans: '1023111212', reading: '1973090009', kit: '154481420' },
   imgBase: 'https://yogacoder.github.io/iyengar-practice/poses/',
+  builder: '../',   // the practice builder, one level up from this page
   email: 'iyengarnorwich@proton.me',
   phoneShow: '07888 655342',
   whatsapp: '447888655342',
-  version: '1.0.3'
+  version: '1.3'
 };
 
 /* ---------- Poses (built in, so the app opens before the sheet loads) ---------- */
@@ -107,6 +133,7 @@ var TINTS = ['#DCE3EE', '#EDE6C4', '#E4E0D6', '#D9E6E2', '#E6DCE8', '#E8DDD0', '
 var POSES = [[1,0,"Tādāsana"],[2,0,"Vṛkṣāsana"],[3,0,"Utthita Trikoṇāsana"],[4,0,"Parivṛtta Trikoṇāsana"],[5,0,"Utthita Pārśvakoṇāsana"],[6,0,"Parivṛtta Pārśvakoṇāsana"],[7,0,"Vīrabhadrāsana I"],[8,0,"Vīrabhadrāsana II"],[9,0,"Vīrabhadrāsana III"],[10,0,"Ardha Chandrāsana"],[11,0,"Utthita Hasta Pādānguṣṭhāsana I (with support)"],[12,0,"Utthita Hasta Pādānguṣṭhāsana II (with support)"],[13,0,"Pārśvōttānāsana"],[14,0,"Prasārita Pādōttānāsana I"],[15,0,"Utkaṭāsana"],[16,0,"Pādānguṣṭhāsana"],[17,0,"Padahastāsana"],[18,0,"Uttānāsana"],[19,0,"Garuḍāsana"],[20,1,"Daṇḍāsana"],[21,1,"Swastikāsana"],[22,1,"Parvatāsana in Swastikāsana"],[23,1,"Gomukhāsana"],[24,1,"Siddhāsana"],[25,1,"Vīrāsana"],[26,1,"Parvatāsana in Vīrāsana"],[27,1,"Baddha Koṇāsana"],[28,1,"Upaviṣṭha Koṇāsana"],[29,2,"Adho Mukha Vīrāsana"],[30,2,"Jānu Śīrṣāsana"],[31,2,"Triaṅg Mukhaikapāda Paschimottānāsana"],[32,2,"Marīchyāsana I"],[33,2,"Pārśva Upaviṣṭha Koṇāsana"],[34,2,"Paschimottānāsana (Ugrāsana/Brahmacharyāsana)"],[35,2,"Mālāsana II"],[36,3,"Parighāsana"],[37,3,"Bharadvājāsana I"],[38,3,"Bharadvājāsana II"],[39,3,"Marīchyāsana III"],[40,3,"Ardha Matsyendrāsana I"],[41,4,"Sālamba Śīrṣāsana I (wall; ropes if available)"],[42,4,"Sālamba Sarvāṅgāsana I"],[43,4,"Halāsana"],[44,4,"Pārśva Halāsana"],[45,4,"Karṇapīḍāsana"],[46,4,"Pārśva Karṇapīḍāsana"],[47,4,"Supta Koṇāsana"],[48,4,"Eka Pāda Sarvāṅgāsana"],[49,4,"Pārśvaika Pāda Sarvāṅgāsana"],[50,4,"Chatushpādāsana"],[51,4,"Setubandha Sarvāṅgāsana (with support)"],[52,4,"Setubandha Sarvāṅgāsana (from Sarvāṅgāsana)"],[53,5,"Paripūrṇa Nāvāsana"],[54,5,"Ardha Nāvāsana"],[55,5,"Ūrdhva Prasārita Pādāsana (90°)"],[56,5,"Supta Pādānguṣṭhāsana I"],[57,5,"Supta Pādānguṣṭhāsana II"],[58,6,"Śalabhāsana"],[59,6,"Makarāsana"],[60,6,"Dhanurāsana"],[61,6,"Bhujaṅgāsana I"],[62,6,"Ūrdhva Mukha Śvānāsana"],[63,6,"Uṣṭrāsana"],[64,6,"Ūrdhva Dhanurāsana I"],[65,6,"Dwi Pāda Viparīta Daṇḍāsana (chair)"],[66,7,"Supta Swastikāsana"],[67,7,"Supta Vīrāsana (supported and not)"],[68,7,"Supta Baddha Koṇāsana"],[69,7,"Śavāsana"],[70,8,"Chaturaṅga Daṇḍāsana"],[71,8,"Adho Mukha Śvānāsana"],[72,8,"Pīnchā Mayūrāsana"],[73,8,"Adho Mukha Vṛkṣāsana"],[74,8,"Ṭiṭṭibhāsana (from Uttānāsana)"]];
 var byId = {};
 POSES.forEach(function (p) { byId[p[0]] = p; });
+var CUES = {"1":["Press evenly through all four corners of each foot","Lift the thighs and lengthen the spine, shoulders soft"],"2":["Press the standing foot down and lift the thigh","Rest the other foot on the thigh or calf, never on the knee"],"3":["Lengthen the side of the body over the front leg before you tilt","Open the chest toward the ceiling; hand on shin or a block"],"4":["Keep the hips level and square to the front","Lengthen the spine, then turn from the back ribs; use a block"],"5":["Bend the front knee over the ankle, not past it","Lengthen the top arm and side body in one line from heel to fingers"],"6":["Keep the back heel pressing down","Turn from the abdomen and back ribs, not just the shoulders"],"7":["Turn the back foot in and press the heel down","Square the hips forward and lift the chest"],"8":["Front knee over the ankle, back leg straight","Arms level, shoulders away from the ears, gaze over the front hand"],"9":["Press the standing leg down and stretch the lifted leg back","Keep the hips level; use a wall or blocks if wobbly"],"10":["Place a block under the lower hand and press down","Stack the hips and open the chest; lift the top leg to hip height"],"11":["Rest the lifted foot on a support so both legs stay straight","Keep the hips level and the spine long"],"12":["Rest the lifted foot on a support out to the side, legs straight","Keep the standing hip steady and the chest open"],"13":["Square the hips toward the front leg","Lengthen the front body over the leg; hands on blocks if the back rounds"],"14":["Press the outer edges of the feet down","Lengthen the spine before folding; hands on the floor or blocks"],"15":["Sit back with the weight in the heels","Lift the chest and keep the knees in line with the feet"],"16":["Lift the kneecaps and lengthen the front body","Hold the toes only if the back stays long; otherwise use a belt"],"17":["Lift the thighs and keep the weight over the heels","Fold from the hips with a long front body; bend the knees if needed"],"18":["Fold from the hips and keep the front body long","Let the head and neck relax; hands on blocks if needed"],"19":["Wrap the legs and arms only as far as feels steady","Keep the standing knee soft and the spine tall"],"20":["Press the backs of the legs and heels toward the floor","Lift the spine and chest; sit on a blanket if the back rounds"],"21":["Cross the shins and sit on a blanket so the hips are above the knees","Lift the spine and relax the shoulders; change the cross of the legs"],"22":["Interlock the fingers and turn the palms up as the arms rise","Lift the ribs and keep the shoulders soft; change the interlock"],"23":["Stack the knees and sit evenly on both sitting bones","Lengthen the spine before taking the arms; use a belt between the hands"],"24":["Sit on a blanket so the knees are below the hips","Lift the spine and soften the throat"],"25":["Sit on a block between the feet with the knees together","Keep the spine tall; add height under the hips if the knees complain"],"26":["Interlock the fingers, turn the palms up and lift the arms","Keep the ribs lifting and the shoulders away from the ears"],"27":["Sit on a blanket and bring the soles of the feet together","Lift the spine and let the knees release away from the hips"],"28":["Open the legs wide with the kneecaps pointing up","Sit on a blanket and lengthen the spine before folding"],"29":["Sit the hips back toward the heels","Stretch the arms forward and lengthen the sides of the waist"],"30":["Sit tall on a blanket and turn the chest toward the straight leg","Lengthen forward from the hips; belt around the foot"],"31":["Keep the bent leg's foot beside the hip and sit evenly","Lengthen the torso forward over the straight leg; use a belt"],"32":["Press the bent foot down and lengthen the spine","Reach forward from the hips; use a belt if the hands do not meet"],"33":["Turn the trunk to face the leg and lengthen","Keep the legs active; reach for the foot or a belt"],"34":["Lengthen the spine first, then fold from the hips","Press the heels away; belt around the feet if the back rounds"],"35":["Keep the heels grounded, or rest them on a folded mat","Lengthen the spine and keep the chest lifted"],"36":["Pad the kneeling knee and keep the hips level","Lengthen the side of the body over the extended leg"],"37":["Sit evenly on both hips with the spine long","Turn from the waist and ribs, keeping the shoulders level"],"38":["Lift the spine before you turn","Keep the hips even and the breath smooth"],"39":["Lengthen the spine before turning","Press the bent foot down; turn from the back ribs, straight leg active"],"40":["Sit tall, press the foot down and lift the spine","Turn from the ribs and keep the breath easy"],"41":["Learn this with your teacher, near a wall","Press the forearms down and lift out of the shoulders so the neck stays free"],"42":["Learn this with your teacher; fold blankets under the shoulders","Keep the neck free of weight and lift the chest toward the chin"],"43":["Rest the feet on the floor or a chair; keep the neck soft","Lift the chest and the thighs"],"44":["Walk the legs to one side and lift the hips","Keep the chest open and return through the centre"],"45":["Bring the knees toward the ears and keep the throat soft","Lift the back and keep the neck free of strain"],"46":["Move the bent legs to one side and lift the top hip","Keep the breath even and the neck relaxed"],"47":["Take the legs apart and lengthen the inner legs","Keep the back lifted and the neck soft"],"48":["Keep the supporting leg vertical and strong","Lower the other leg slowly with the hips lifted"],"49":["Turn the lowered leg to the side while the hips stay level","Keep the supporting leg vertical and the chest lifting"],"50":["Press the feet and arms down to lift the hips and chest","Keep the knees in line with the feet and the neck long"],"51":["Place a bolster or blocks under the sacrum","Press the feet down, lift the chest and relax the throat"],"52":["Bend the knees and lower the feet slowly to the support","Keep the chest lifting; come out slowly"],"53":["Balance on the sitting bones and lift the chest","Lengthen the legs; bend the knees if the back rounds"],"54":["Lean back with the spine long","Keep the chest lifting and the abdomen soft"],"55":["Lift the legs to 90° without lifting the lower back","Press the lower back down; bend the knees if needed"],"56":["Keep the lower leg down and the lifted leg straight","Belt around the foot; shoulders stay on the floor"],"57":["Take the leg to the side and keep the opposite hip down","Belt around the foot; keep the lower leg active"],"58":["Lengthen the legs and lift them from the lower back","Keep the neck long and lift the chest softly"],"59":["Lengthen the spine and keep the neck free of strain","Breathe evenly and relax the face"],"60":["Draw the shins back while lifting the thighs","Lift the chest and keep the breath moving"],"61":["Press the hands down and lift the chest forward","Lengthen the tailbone and keep the shoulders away from the ears"],"62":["Press the hands and tops of the feet down, thighs lifted","Open the chest and keep the neck long"],"63":["Press the shins down and lift the chest","Keep the hips over the knees; hands on the hips or blocks"],"64":["Press the hands and feet down and lift the hips","Lengthen the spine; learn this with your teacher"],"65":["Sit on a chair and arch back over the chair back","Hold the chair, lift the chest and keep the throat soft"],"66":["Lie on a bolster with the legs crossed and the knees soft","Support the head and change the cross of the legs"],"67":["Sit between the feet, then recline onto a bolster","Keep the knees comfortable; come out if the knees or back complain"],"68":["Support the back and head on a bolster with the soles together","Support the knees on blocks so the thighs release"],"69":["Lie flat with the legs and arms relaxed away from the body","Soften the face, breathe naturally and stay still for several minutes"],"70":["Keep the body in one line with the elbows hugging in","Lower slowly; drop the knees if the hips sag"],"71":["Press the hands down and lift the hips back","Lengthen the spine; bend the knees if the back rounds"],"72":["Keep the forearms parallel and shoulder-width apart","Practise at a wall, with your teacher"],"73":["Hands shoulder-width apart with the fingers spread","Practise at a wall, with your teacher"],"74":["Fold from the hips and sit the weight back","Practise with your teacher"]};
 var PROPNAMES = ['Block', 'Belt', 'Wall', 'Chair', 'Bolster', 'Blanket'];
 
 /* ---------- Small helpers ---------- */
@@ -170,7 +197,7 @@ function table(rows) { // array of objects keyed by lower-case header
 
 /* ---------- State ---------- */
 var HANDOFF = 'iv-handoff-v1';
-var K = { id: 'ivs-id-v1', log: 'ivs-log-v1', kit: 'ivs-kit-v1', theme: 'ivs-theme-v1', cache: 'ivs-cache-v1', bak: 'ivs-backup-v1' };
+var K = { id: 'ivs-id-v1', log: 'ivs-log-v1', kit: 'ivs-kit-v1', theme: 'ivs-theme-v1', cues: 'ivs-cues-v1', pmode: 'ivs-pmode-v1', cache: 'ivs-cache-v1', bak: 'ivs-backup-v1' };
 var DATA = { plans: [], reading: [], kit: [], eng: {}, imgfile: {}, loaded: false, demo: false };
 var S = {
   view: 'home',
@@ -304,18 +331,18 @@ function cand(id) {
   EX.forEach(function (e) { add((id < 10 ? '0' : '') + id + '-' + slug(p[2]) + '.' + e); });
   return out;
 }
-function pic(id, thumb) {
+function pic(id, thumb) {   // thumb: false = full size, true = small, 'lg' = list size
   var p = byId[id]; if (!p) return '';
   if (IMGBAD[id]) return tile(id, thumb);
   var c = cand(id)[IMGTRY[id] || 0];
-  return '<img class="' + (thumb ? 'thumb' : 'pic') + '" data-pid="' + id + '" src="' + esc(CFG.imgBase + encodeURIComponent(c)) + '" alt="" loading="lazy">';
+  return '<img class="' + (thumb === 'lg' ? 'thumb lg' : thumb ? 'thumb' : 'pic') + '" data-pid="' + id + '" src="' + esc(CFG.imgBase + encodeURIComponent(c)) + '" alt="" loading="lazy">';
 }
-function tile(id, thumb) { var p = byId[id]; return '<div class="' + (thumb ? 'thumb' : 'tile') + '" style="background:' + TINTS[p[1]] + ';color:#4A4845" aria-hidden="true">' + esc(p[2].charAt(0)) + '</div>'; }
+function tile(id, thumb) { var p = byId[id]; return '<div class="' + (thumb === 'lg' ? 'thumb lg' : thumb ? 'thumb' : 'tile') + '" style="background:#F7F3E8" aria-hidden="true">' + esc(p[2].charAt(0)) + '</div>'; }
 document.addEventListener('error', function (e) {
   var t = e.target; if (!t || t.tagName !== 'IMG' || !t.getAttribute('data-pid')) return;
   var id = +t.getAttribute('data-pid'), c = cand(id), n = (IMGTRY[id] || 0) + 1;
   if (n < c.length) { IMGTRY[id] = n; t.src = CFG.imgBase + encodeURIComponent(c[n]); }
-  else { IMGBAD[id] = 1; var d = document.createElement('div'); d.innerHTML = tile(id, t.classList.contains('thumb')); if (t.parentNode) t.parentNode.replaceChild(d.firstChild, t); }
+  else { IMGBAD[id] = 1; var d = document.createElement('div'); d.innerHTML = tile(id, t.classList.contains('lg') ? 'lg' : t.classList.contains('thumb')); if (t.parentNode) t.parentNode.replaceChild(d.firstChild, t); }
 }, true);
 function pname(id) { return byId[id] ? byId[id][2] : ''; }
 
@@ -351,11 +378,12 @@ var ICON = {
   play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
   box: '<rect x="4" y="8" width="16" height="10" rx="1.5"/><path d="M4 12h16"/>',
   book: '<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/>',
+  log: '<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'
 };
 function svg(n, s) { return '<svg width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + '</svg>'; }
 function nav() {
-  var items = [['home', 'Home', 'home'], ['plans', 'Practise', 'play'], ['props', 'Props', 'box'], ['reading', 'Reading', 'book']];
+  var items = [['home', 'Home', 'home'], ['plans', 'Practise', 'play'], ['log', 'Log', 'log'], ['props', 'Props', 'box'], ['reading', 'Reading', 'book']];
   return '<nav class="nav" aria-label="Main">' + items.map(function (i) { return '<button data-act="go" data-v="' + i[0] + '"' + (S.view === i[0] ? ' class="on" aria-current="page"' : '') + '>' + svg(i[2]) + '<span>' + i[1] + '</span></button>'; }).join('') + '</nav>';
 }
 function header(eyebrow, title, sub) {
@@ -403,13 +431,15 @@ function vHome() {
   } else {
     out += '<div class="sec" style="padding-top:16px"><div class="card"><h2>My next practice will appear here</h2><p style="margin-top:6px">In the meantime, try one of the starter practices.</p><button class="btn" data-act="go" data-v="plans">See starters</button></div></div>';
   }
+  out += feed();
   var st = starters();
-  if (st.length) out += '<div class="sec"><div class="eyebrow">Build your own</div><div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>How long do you have?</h2><div class="chips">' +
-    st.map(function (p) { return '<button class="chip" data-act="begin" data-k="' + esc(p.key) + '">' + (p.minutes ? p.minutes + ' min' : esc(p.title)) + '</button>'; }).join('') + '</div>' +
+  out += '<div class="sec"><div class="eyebrow">Build your own</div><div class="card" style="display:flex;flex-direction:column;gap:12px">' +
+    (st.length ? '<h2>How long do you have?</h2><div class="chips">' + st.map(function (p) { return '<button class="chip" data-act="begin" data-k="' + esc(p.key) + '">' + (p.minutes ? p.minutes + ' min' : esc(p.title)) + '</button>'; }).join('') + '</div>' : '<h2>Make a practice of your own</h2>') +
+    '<a class="btn ghost" href="' + esc(CFG.builder) + '">' + (st.length ? 'Or build one from scratch' : 'Build a practice') + '</a>' +
     '<div class="small">If you have an injury or a health condition, check with me or your doctor before you practise.</div></div></div>';
   if (plan && planProps(plan).length) out += '<div class="sec"><div class="eyebrow">What you need for this practice</div>' + propsList(planProps(plan)) + '<div class="note">Props keep you safe in each pose, so I do not suggest substitutes. I can order the right ones for you.</div></div>';
   var mp = monthPick();
-  if (mp) out += '<div class="sec"><div class="eyebrow">Reading</div><div class="hero"><div class="eyebrow">This month · ' + MONTHS[+mp.month.slice(5, 7) - 1] + '</div><h2 style="font-size:20px;line-height:26px">' + esc(mp.title) + (mp.passage ? ': ' + esc(mp.passage) : '') + '</h2>' + (mp.sec ? '<div class="meta">' + esc(mp.sec) + '</div>' : '') + (mp.note ? '<div class="meta">' + esc(mp.note) + '</div>' : '') + '</div><button class="link" data-act="go" data-v="reading">See the reading list</button></div>';
+  if (mp) out += '<div class="sec"><div class="eyebrow">Reading</div><div class="hero"><div class="eyebrow">This month · ' + MONTHS[+ldate().slice(5, 7) - 1] + '</div><h2 style="font-size:20px;line-height:26px">' + esc(mp.title) + (mp.passage ? ': ' + esc(mp.passage) : '') + '</h2>' + (mp.sec ? '<div class="meta">' + esc(mp.sec) + '</div>' : '') + (mp.note ? '<div class="meta">' + esc(mp.note) + '</div>' : '') + '</div><button class="link" data-act="go" data-v="reading">See the reading list</button></div>';
   out += '<div class="sec"><div class="eyebrow">Guidance from me</div><div class="note"><h2 style="margin-bottom:6px">' + (id && id.plan === 'Guided' ? 'You are on guided practice' : 'A plan shaped for you') + '</h2>' +
     (id && id.plan === 'Guided' ? 'I look at your practice each week and send notes and your next plan on WhatsApp.' : 'I look at your practice each week and send notes and the next plan. This is a paid option for people who come to class.') +
     '<div style="margin-top:10px"><a class="btn ghost" href="https://wa.me/' + CFG.whatsapp + '" target="_blank" rel="noopener">Message me on WhatsApp</a></div></div></div>';
@@ -438,10 +468,62 @@ function vPlans() {
   out += '<div class="sec" style="padding-top:14px">';
   if (plan) out += '<div class="eyebrow">My last class</div><div class="list"><div class="li"><div class="t"><div class="n">' + esc(plan.title) + '</div><div class="s">' + planMins(plan) + ' min · ' + plan.poses.length + ' poses</div></div><button class="btn" data-act="begin" data-k="' + esc(plan.key) + '">Start</button></div></div>';
   if (st.length) out += '<div class="eyebrow" style="margin-top:14px">Starter practices</div><div class="list">' + st.map(function (p) { return '<div class="li"><div class="t"><div class="n">' + esc(p.title) + '</div><div class="s">' + planMins(p) + ' min · ' + p.poses.length + ' poses</div></div><button class="btn" data-act="begin" data-k="' + esc(p.key) + '">Start</button></div>'; }).join('') + '</div>';
-  if (!plan && !st.length) out += '<div class="card"><h2>Nothing published yet</h2><p style="margin-top:6px">My practices will appear here as soon as I add them.</p></div>';
-  if (log.length) out += '<div class="eyebrow" style="margin-top:14px">Your recent practice</div><div class="list">' + log.map(function (e) {
-    return '<div class="li"><div class="t"><div class="n">' + esc(e.title) + '</div><div class="s">' + esc(longDate(e.date)) + ' · ' + e.mins + ' min · felt ' + e.feel + (e.share ? (e.sent === true ? ' · sent' : e.sent === 'rejected' ? ' · not sent' : ' · waiting to send') : '') + '</div>' + (e.mine ? '<div class="s" style="font-style:italic">' + esc(e.mine) + '</div>' : '') + '</div></div>';
-  }).join('') + '</div>';
+  if (!plan && !st.length) out += '<div class="card"><h2>Nothing published yet</h2><p style="margin-top:6px">My practices will appear here as soon as I add them. In the meantime you can build your own.</p></div>';
+  out += '<div class="eyebrow" style="margin-top:14px">Build your own</div><div class="list"><div class="li"><div class="t"><div class="n">Build a practice</div><div class="s">Choose your poses, props and holds, then practise here.</div></div><a class="btn" href="' + esc(CFG.builder) + '">Build</a></div></div>';
+  return out + '</div><div style="height:36px"></div>' + nav();
+}
+
+/* ---------- Practice log ---------- */
+function statusText(e) { return e.share ? (e.sent === true ? 'Sent to Vicky' : e.sent === 'rejected' ? 'Not sent' : 'Waiting to send') : 'Kept on this phone'; }
+function logSorted() { return getLog().slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.when || '') < (b.when || '') ? 1 : -1; }); }
+function entryLine(e) { return esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min' + (e.feel ? ' \u00b7 felt ' + e.feel + ' of 5' : '') + ' \u00b7 ' + esc(statusText(e).toLowerCase()); }
+function feed() {
+  var r = logSorted().slice(0, 3); if (!r.length) return '';
+  return '<div class="sec"><div class="eyebrow">Recent practice</div>' + r.map(function (e) {
+    return '<button class="ent' + (e.kind === 'class' ? ' cls' : '') + '" data-act="logto" data-id="' + esc(e.id) + '"><span class="n">' + esc(e.title) + '</span><span class="s">' + entryLine(e) + '</span></button>';
+  }).join('') + '<button class="link" data-act="go" data-v="log">See all in my log</button></div>';
+}
+function calendar(log) {
+  var ym = S.calM || ldate().slice(0, 7), y = +ym.slice(0, 4), m = +ym.slice(5, 7), first = ym + '-01', lead = (dn(first) + 3) % 7, days = new Date(Date.UTC(y, m, 0)).getUTCDate(), today = ldate();
+  var by = {}; log.forEach(function (e) { var b = by[e.date] || (by[e.date] = { n: 0, cls: false }); b.n++; if (e.kind === 'class') b.cls = true; });
+  var cells = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(function (d) { return '<div class="wd">' + d + '</div>'; }).join('');
+  for (var i = 0; i < lead; i++) cells += '<div></div>';
+  for (var d = 1; d <= days; d++) {
+    var key = ym + '-' + ('0' + d).slice(-2), b = by[key];
+    cells += '<button class="cd' + (b ? ' has' : '') + (b && b.cls ? ' cls' : '') + (key === today ? ' today' : '') + (S.logDay === key ? ' sel' : '') + '" data-act="calday" data-d="' + key + '" aria-label="' + esc(longDate(key)) + (b ? ', ' + b.n + (b.n === 1 ? ' practice' : ' practices') : '') + '">' + d + '</button>';
+  }
+  return '<div class="card"><div class="calh"><button class="gear" data-act="calnav" data-d="-1" aria-label="Previous month">\u2039</button><div class="big" style="font-size:18px">' + MONTHS[m - 1] + ' ' + y + '</div><button class="gear" data-act="calnav" data-d="1" aria-label="Next month">\u203a</button></div><div class="cal" style="margin-top:8px">' + cells + '</div>' +
+    '<div class="small" style="margin-top:8px"><span style="color:var(--sel)">\u25cf</span> class practice &nbsp; <span style="color:var(--mid)">\u25cf</span> my own</div></div>';
+}
+function canSendLater(e) {
+  if (!S.id || !S.id.code || S.codeBad || e.share) return false;
+  var d = dn(ldate()) - dn(e.date); return d >= -1 && d <= 7;   // the server only takes the last week
+}
+function vLog() {
+  var log = logSorted();
+  var mo = ldate().slice(0, 7), m = log.filter(function (e) { return e.date.slice(0, 7) === mo; }), mins = m.reduce(function (a, e) { return a + (+e.mins || 0); }, 0);
+  var out = header('Iyengar Victoria · Log', 'Practice log', 'Kept on this phone. Send me the ones you choose.');
+  out += '<div class="sec" style="padding-top:14px"><div class="row"><div class="card"><div class="big">' + m.length + '</div><div class="small">' + (m.length === 1 ? 'practice' : 'practices') + ' this month</div></div><div class="card"><div class="big">' + mins + '</div><div class="small">minutes this month</div></div><div class="card"><div class="big">' + log.length + '</div><div class="small">in total</div></div></div>';
+  if (log.length) out += calendar(log);
+  if (S.logDay) { log = log.filter(function (e) { return e.date === S.logDay; }); out += '<div class="calh"><div class="eyebrow">' + esc(longDate(S.logDay)) + '</div><button class="link" data-act="calday" data-d="' + S.logDay + '">Show all</button></div>' + (log.length ? '' : '<div class="small">Nothing logged that day.</div>'); }
+  if (!getLog().length) out += '<div class="card"><h2>Nothing logged yet</h2><p style="margin-top:6px">After a practice you can keep it here for yourself, or send it to me.</p><button class="btn" data-act="go" data-v="plans">Start a practice</button></div>';
+  var last = '';
+  log.forEach(function (e) {
+    var ym = e.date.slice(0, 7);
+    if (ym !== last) { last = ym; out += '<div class="eyebrow" style="margin-top:10px">' + MONTHS[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4) + '</div>'; }
+    var open = S.logOpen === e.id;
+    out += '<div class="card' + (e.kind === 'class' ? ' cls' : '') + '" style="padding:0"><button class="link" style="width:100%;padding:14px 16px;text-decoration:none;display:block;font-weight:400" data-act="logopen" data-id="' + esc(e.id) + '" aria-expanded="' + open + '"><span class="n" style="display:block;font-size:15px;font-weight:500;color:var(--ink)">' + esc(e.title) + '</span><span class="small" style="display:block">' + esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min' + (e.feel ? ' \u00b7 felt ' + e.feel + ' of 5' : '') + ' \u00b7 ' + esc(statusText(e).toLowerCase()) + '</span></button>';
+    if (open) {
+      var ids = (e.done || []).map(function (i) { return { id: +i, st: 'Done' }; }).concat((e.skipped || []).map(function (i) { return { id: +i, st: 'Skipped' }; })).filter(function (x) { return byId[x.id]; });
+      out += '<div style="padding:0 16px 14px">' + ids.map(function (x) { return '<div class="li" style="padding:8px 0">' + pic(x.id, true) + '<div class="t"><div class="n" style="font-size:14px">' + esc(pname(x.id)) + '</div></div><span class="pill' + (x.st === 'Done' ? ' fill' : '') + '">' + x.st + '</span></div>'; }).join('') +
+        (e.mine ? '<div class="note" style="margin-top:10px"><div class="eyebrow" style="margin-bottom:4px">Just for me</div>' + esc(e.mine) + '</div>' : '') +
+        (e.share && e.note ? '<div class="note" style="margin-top:10px"><div class="eyebrow" style="margin-bottom:4px">Note I sent to Vicky</div>' + esc(e.note) + '</div>' : '') +
+        '<div class="row" style="margin-top:12px">' + (canSendLater(e) ? '<button class="btn" data-act="logsend" data-id="' + esc(e.id) + '">Send to Vicky</button>' : '') +
+        '<button class="btn ghost" data-act="logdel" data-id="' + esc(e.id) + '">' + (S.logArmed === e.id ? 'Tap again to delete' : 'Delete') + '</button></div>' +
+        (e.share ? '<div class="small" style="margin-top:8px">Deleting here keeps your copy off this phone only. Ask me if you want what I hold deleted too.</div>' : '') + '</div>';
+    }
+    out += '</div>';
+  });
   return out + '</div><div style="height:36px"></div>' + nav();
 }
 function vProps() {
@@ -453,7 +535,7 @@ function vProps() {
 function vReading() {
   var out = header('Iyengar Victoria · Reading', 'Reading', ''), mp = monthPick(), l = readingList();
   out += '<div class="sec" style="padding-top:14px">';
-  if (mp) out += '<div class="hero"><div class="eyebrow">This month · ' + MONTHS[+mp.month.slice(5, 7) - 1] + '</div><h2 style="font-size:20px;line-height:26px">' + esc(mp.title) + '</h2>' + (mp.sec ? '<div class="meta">' + esc(mp.sec) + '</div>' : '') + (mp.passage ? '<div class="meta">' + esc(mp.passage) + '</div>' : '') + (mp.note ? '<div class="meta">' + esc(mp.note) + '</div>' : '') + '</div>';
+  if (mp) out += '<div class="hero"><div class="eyebrow">This month · ' + MONTHS[+ldate().slice(5, 7) - 1] + '</div><h2 style="font-size:20px;line-height:26px">' + esc(mp.title) + '</h2>' + (mp.sec ? '<div class="meta">' + esc(mp.sec) + '</div>' : '') + (mp.passage ? '<div class="meta">' + esc(mp.passage) + '</div>' : '') + (mp.note ? '<div class="meta">' + esc(mp.note) + '</div>' : '') + '</div>';
   out += l.length ? '<div class="eyebrow" style="margin-top:8px">Reading list</div><div class="list">' + l.map(function (r) { return '<div class="li"><div class="t"><div class="n" style="font-family:Lora,Georgia,serif;font-style:italic;font-weight:400;font-size:16px">' + esc(r.title) + '</div><div class="s">' + esc(r.author) + '</div></div>' + (r.tag ? '<span class="pill">' + esc(r.tag) + '</span>' : '') + '</div>'; }).join('') + '</div>' : (mp ? '' : '<div class="card"><h2>My reading list is on its way</h2></div>');
   return out + '</div><div style="height:36px"></div>' + nav();
 }
@@ -464,6 +546,7 @@ function vSettings() {
   out += '<div class="eyebrow">You</div><div class="list"><div class="li"><div class="t"><div class="n">' + (id && id.code ? esc(id.name || 'Student') + ' · ' + esc(id.plan || 'Class') : 'No student code') + '</div><div class="s">' + (id && id.code ? 'Code ' + esc(id.code.slice(0, 3)) + '••••' + esc(id.code.slice(-2)) + '. Practice you send goes to Vicky.' : 'Everything stays on this phone. Nothing is sent.') + '</div></div>' +
     (id && id.code ? '<button class="pill" data-act="forget">Remove code</button>' : '<button class="pill" data-act="addcode">Add a code</button>') + '</div></div>';
   out += '<div class="eyebrow" style="margin-top:14px">Look</div><div class="chips"><button class="chip' + (th === 'light' ? ' on' : '') + '" data-act="theme" data-t="light">Light</button><button class="chip' + (th === 'warm' ? ' on' : '') + '" data-act="theme" data-t="warm">Warm</button></div>';
+  out += '<div class="eyebrow" style="margin-top:14px">Practising</div><div class="chips" style="margin-bottom:10px"><button class="chip' + (lsGet(K.pmode, 'step') !== 'list' ? ' on' : '') + '" data-act="pmode" data-m="step">One at a time</button><button class="chip' + (lsGet(K.pmode, 'step') === 'list' ? ' on' : '') + '" data-act="pmode" data-m="list">List</button></div><div class="chips"><button class="chip' + (lsGet(K.cues, true) ? ' on' : '') + '" data-act="cues" aria-pressed="' + (lsGet(K.cues, true) ? 'true' : 'false') + '">Posture prompts: ' + (lsGet(K.cues, true) ? 'on' : 'off') + '</button></div>';
   out += '<div class="eyebrow" style="margin-top:14px">Your practice log</div><div class="card"><p>' + log.length + ' ' + (log.length === 1 ? 'practice' : 'practices') + ' saved on this phone. ' + (bak ? 'Last backup: ' + longDate(ldate(new Date(bak))) + '.' : 'Not backed up yet.') + '</p><div class="row"><button class="btn" data-act="export">Save a backup</button><label class="btn ghost" style="cursor:pointer">Restore<input type="file" id="imp" accept=".json,application/json" style="display:none"></label></div>' +
     '<div class="small" style="margin-top:10px">To keep the app handy, add it to your Home Screen from your browser\'s share or menu button. That also stops your phone from clearing your log.</div></div>';
   out += '<div class="eyebrow" style="margin-top:14px">Your information</div><div class="card">' + CONSENT.replace('<p><b style="color:var(--ink);font-weight:500">Before you start</b></p>', '') +
@@ -476,8 +559,9 @@ function vSettings() {
 var tickId = null, wake = null;
 function beginPractice(key) {
   var plan = DATA.plans.filter(function (p) { return p.key === key; })[0]; if (!plan) return;
-  S.pr = { plan: plan, i: 0, res: {}, t0: Date.now(), T: null }; S.view = 'practise'; makeTimer(); render(); lock();
+  startRun(plan);
 }
+function startRun(plan) { S.pr = { plan: plan, i: 0, res: {}, t0: Date.now(), T: null, mode: lsGet(K.pmode, 'step') === 'list' ? 'list' : 'step' }; S.view = 'practise'; makeTimer(); render(); lock(); }
 function lock() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }, function () {}); } catch (e) {} }
 function unlock() { try { if (wake) wake.release(); } catch (e) {} wake = null; }
 function makeTimer() {
@@ -491,7 +575,24 @@ function tick() {
   if (T.left <= 0) { T.running = false; T.finished = true; try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {} clearInterval(tickId); tickId = null; render(); }
 }
 function fmt(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+function modeSwitch(cur) {
+  return '<div class="chips" style="padding:0 24px 12px"><button class="chip' + (cur === 'step' ? ' on' : '') + '" data-act="pmode" data-m="step" aria-pressed="' + (cur === 'step') + '">One at a time</button><button class="chip' + (cur === 'list' ? ' on' : '') + '" data-act="pmode" data-m="list" aria-pressed="' + (cur === 'list') + '">List</button></div>';
+}
+function vPractiseList() {
+  var pr = S.pr, plan = pr.plan, cues = lsGet(K.cues, true), n = plan.poses.length;
+  var k = Object.keys(pr.res).filter(function (i) { return pr.res[i] === 'done'; }).length;
+  var out = '<div class="full"><div><div class="top" style="padding-bottom:12px"><div><div class="eyebrow">' + esc(plan.title) + '</div><div style="font-size:13px;color:var(--mid)" id="lcount">' + k + ' of ' + n + ' ticked</div></div><button class="btn ghost" data-act="pend">End practice</button></div>' + modeSwitch('list') +
+    '<div style="padding:0 24px">' + plan.poses.map(function (x, i) {
+      var p = byId[x.id], d = x.props.concat(x.hold ? [x.hold] : []).join(' \u00b7 ');
+      return '<div class="prow' + (pr.res[i] === 'done' ? ' done' : '') + '" data-act="tick" data-i="' + i + '" role="checkbox" aria-checked="' + (pr.res[i] === 'done') + '" tabindex="0">' + pic(x.id, 'lg') +
+        '<div class="tx"><div class="num">' + (i + 1) + (DATA.eng[x.id] ? ' \u00b7 ' + esc(DATA.eng[x.id].toUpperCase()) : '') + '</div><div class="nm">' + esc(p[2]) + '</div>' + (d ? '<div class="dt">' + esc(d) + '</div>' : '') +
+        (cues && CUES[x.id] ? CUES[x.id].map(function (c) { return '<p class="cu">' + esc(c) + '</p>'; }).join('') : '') + (x.note ? '<p class="nt">' + esc(x.note) + '</p>' : '') + '</div>' +
+        '<span class="ck" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>';
+    }).join('') + '<div class="small" style="margin:14px 0">Tap a pose to tick it off. If you tick nothing, I count them all as done.</div><button class="btn" style="width:100%" data-act="lfinish">Finish practice</button></div></div></div>';
+  return out;
+}
 function vPractise() {
+  if (S.pr.mode === 'list') return vPractiseList();
   var pr = S.pr, plan = pr.plan, n = plan.poses.length, x = plan.poses[pr.i], p = byId[x.id], T = pr.T;
   var primary = '', primaryIsDone = false;
   if (T) {
@@ -501,10 +602,11 @@ function vPractise() {
     else primary = '<button class="btn" data-act="tstart">' + (T.left < T.secs ? 'Resume' : 'Start timer') + '</button>';
   }
   var out = '<div class="full"><div><div class="top" style="padding-bottom:12px"><div><div class="eyebrow">' + esc(plan.title) + '</div><div style="font-size:13px;color:var(--mid)">Pose ' + (pr.i + 1) + ' of ' + n + '</div></div><button class="btn ghost" data-act="pend">End practice</button></div>' +
-    '<div class="bar"><i style="width:' + Math.round((pr.i) / n * 100) + '%"></i></div>' +
+    '<div class="bar"><i style="width:' + Math.round((pr.i) / n * 100) + '%"></i></div><div style="height:12px"></div>' + modeSwitch('step') +
     '<div class="sec" style="padding-top:18px">' + pic(x.id, false) + '<div><h1 style="margin:0">' + esc(p[2]) + '</h1>' + (DATA.eng[x.id] ? '<div style="color:var(--mid)">' + esc(DATA.eng[x.id]) + '</div>' : '') + '</div>' +
     (x.props.length ? '<div class="chips">' + x.props.map(function (q) { return '<span class="pill">' + esc(q) + '</span>'; }).join('') + '</div>' : '') +
     (x.hold ? '<div style="color:var(--ink);font-weight:400">Hold: ' + esc(x.hold) + '</div>' : '<div style="color:var(--mid)">Take your time.</div>') +
+    (lsGet(K.cues, true) && CUES[x.id] ? '<div class="cues">' + CUES[x.id].map(function (c) { return '<p>' + esc(c) + '</p>'; }).join('') + '</div>' : '') +
     (x.note ? '<div class="note" style="font-style:italic">' + esc(x.note) + '</div>' : '') +
     (T ? '<div class="timer" id="tm" aria-live="off">' + fmt(T.left) + '</div>' + (T.sides > 1 ? '<div style="text-align:center;color:var(--mid)">Side ' + T.side + ' of ' + T.sides + '</div>' : '') : '') +
     (primary ? primary : '') +
@@ -540,6 +642,7 @@ function vAfter() {
     out += '<label class="chk"><input type="checkbox" id="talk"' + (a.talk ? ' checked' : '') + '><span>I\'d like a word with you</span></label>';
   }
   out += '<div style="display:flex;flex-direction:column;gap:10px">' + (canSend ? '<button class="btn" data-act="save" data-s="1">Send to Vicky</button><button class="btn ghost" data-act="save" data-s="0">Keep it for myself</button>' : '<button class="btn" data-act="save" data-s="0">Save</button>') + '</div>';
+  out += '<button class="link" data-act="discard" style="color:var(--mid)">Leave without saving</button>';
   if (canSend) out += '<div class="note">Sending shares the poses, minutes and how it felt with me, under your student code. This app is not the place for medical information.</div>';
   return out + '</div></div></div>';
 }
@@ -552,6 +655,7 @@ function render() {
   else if (v === 'plans') h = vPlans();
   else if (v === 'props') h = vProps();
   else if (v === 'reading') h = vReading();
+  else if (v === 'log') h = vLog();
   else if (v === 'settings') h = vSettings();
   else if (v === 'practise' && S.pr) h = vPractise();
   else if (v === 'after' && S.af) h = vAfter();
@@ -611,6 +715,41 @@ document.addEventListener('click', function (e) {
   else if (a === 'mm') { S.af.mins = Math.max(1, S.af.mins - 1); $('#minv').textContent = S.af.mins; }
   else if (a === 'mp') { S.af.mins = Math.min(300, S.af.mins + 1); $('#minv').textContent = S.af.mins; }
   else if (a === 'save') saveAfter(b.getAttribute('data-s') === '1');
+  else if (a === 'logto') { S.logOpen = b.getAttribute('data-id'); S.logArmed = null; S.logDay = null; S.view = 'log'; render(); window.scrollTo(0, 0); }
+  else if (a === 'calnav') { var cm = S.calM || ldate().slice(0, 7), cy = +cm.slice(0, 4), cmo = +cm.slice(5, 7) + (+b.getAttribute('data-d')); if (cmo < 1) { cmo = 12; cy--; } if (cmo > 12) { cmo = 1; cy++; } S.calM = cy + '-' + ('0' + cmo).slice(-2); S.logDay = null; render(); }
+  else if (a === 'calday') { var dk = b.getAttribute('data-d'); S.logDay = S.logDay === dk ? null : dk; S.logOpen = null; render(); }
+  else if (a === 'logopen') { var id1 = b.getAttribute('data-id'); S.logOpen = S.logOpen === id1 ? null : id1; S.logArmed = null; render(); }
+  else if (a === 'logdel') {
+    var id2 = b.getAttribute('data-id');
+    if (S.logArmed === id2) { setLog(getLog().filter(function (x) { return x.id !== id2; })); S.logArmed = null; S.logOpen = null; toast('Deleted'); } else S.logArmed = id2;
+    render();
+  }
+  else if (a === 'logsend') {
+    var id3 = b.getAttribute('data-id'), l3 = getLog(), x3 = l3.filter(function (x) { return x.id === id3; })[0];
+    if (x3) { x3.share = true; x3.sent = false; setLog(l3); render(); toast('Sending to Vicky'); flush().then(function () { var y = getLog().filter(function (x) { return x.id === id3; })[0]; if (y && y.sent === true) toast('Sent to Vicky'); else if (y && y.sent === 'rejected') toast('I could not take that one. It is probably too old.'); render(); }); }
+  }
+  else if (a === 'pmode') {
+    var m = b.getAttribute('data-m'); lsSet(K.pmode, m);
+    if (S.pr) {
+      if (tickId) { clearInterval(tickId); tickId = null; }
+      S.pr.mode = m;
+      if (m === 'step') { var f = 0; while (f < S.pr.plan.poses.length - 1 && S.pr.res[f]) f++; S.pr.i = f; makeTimer(); }
+      render(); window.scrollTo(0, 0);
+    } else { render(); }
+  }
+  else if (a === 'tick') {
+    var ti = +b.getAttribute('data-i');
+    if (S.pr.res[ti] === 'done') delete S.pr.res[ti]; else S.pr.res[ti] = 'done';
+    var on = S.pr.res[ti] === 'done'; b.classList.toggle('done', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+    var kk = Object.keys(S.pr.res).filter(function (i) { return S.pr.res[i] === 'done'; }).length, lc = $('#lcount'); if (lc) lc.textContent = kk + ' of ' + S.pr.plan.poses.length + ' ticked';
+  }
+  else if (a === 'lfinish') {
+    var pr2 = S.pr, any = Object.keys(pr2.res).some(function (i) { return pr2.res[i] === 'done'; });
+    pr2.plan.poses.forEach(function (x, i) { pr2.res[i] = (!any || pr2.res[i] === 'done') ? 'done' : 'skip'; });
+    finishPractice();
+  }
+  else if (a === 'cues') { lsSet(K.cues, !lsGet(K.cues, true)); render(); }
+  else if (a === 'discard') { if (confirm('Leave without saving this practice?')) { S.af = null; S.view = 'home'; render(); window.scrollTo(0, 0); } }
   else if (a === 'theme') { lsSet(K.theme, b.getAttribute('data-t')); document.documentElement.setAttribute('data-theme', b.getAttribute('data-t')); render(); }
   else if (a === 'export') exportLog();
   else if (a === 'wipe') { if (confirm('Delete your practice log from this phone? This cannot be undone. Anything already sent to Vicky stays with her until you ask her to delete it.')) { setLog([]); toast('Log deleted'); render(); } }
@@ -624,7 +763,7 @@ function saveAfter(send) {
     id: rid(), date: ldate(), when: new Date().toISOString(), mins: a.mins, feel: a.feel, title: a.plan.title,
     done: a.items.filter(function (i) { return i.st === 'done'; }).map(function (i) { return String(i.id); }),
     skipped: a.items.filter(function (i) { return i.st !== 'done'; }).map(function (i) { return String(i.id); }),
-    mine: a.mine, note: (send && guided) ? a.note : '', talk: !!(send && a.talk), share: !!send, sent: false
+    kind: a.plan.type === 'class' ? 'class' : 'own', mine: a.mine, note: (send && guided) ? a.note : '', talk: !!(send && a.talk), share: !!send, sent: false
   };
   saveEntry(entry); S.af = null; S.view = 'home'; render(); window.scrollTo(0, 0);
   if (send) { toast('Saved. Sending to Vicky now.'); flush().then(function () { var e2 = getLog().filter(function (x) { return x.id === entry.id; })[0]; if (e2 && e2.sent === true) toast('Sent to Vicky'); else if (e2 && !e2.sent) toast('Saved. I will send it when you are online.'); }); }
@@ -650,12 +789,22 @@ function importLog(file) {
 /* ---------- A practice handed over from the builder (same address, so it arrives through the browser's own storage) ---------- */
 function readHandoff() {
   var h = lsGet(HANDOFF, null);
+  if (h && h.mode === 'practise' && h.poses && Date.now() - (h.at || 0) <= 864e5) {   // a plan to practise now, from the builder
+    var ps = h.poses.filter(function (p) { return byId[p.id]; }).map(function (p) { return { id: p.id, props: (p.props || []).filter(function (n) { return typeof n === 'string'; }), hold: String(p.hold || ''), note: String(p.note || '').slice(0, 300) }; });
+    if (ps.length) { S.pendingRun = { key: 'handoff', date: '', type: 'own', title: String(h.title || 'My practice').slice(0, 80), minutes: 0, note: '', poses: ps }; return; }
+  }
   if (!h || !h.poses || Date.now() - (h.at || 0) > 864e5) { try { localStorage.removeItem(HANDOFF); } catch (e) {} return; }
   var items = h.poses.filter(function (p) { return byId[p.id]; }).map(function (p) { return { id: p.id, st: p.done === false ? 'skip' : 'done' }; });
   if (!items.length) { try { localStorage.removeItem(HANDOFF); } catch (e) {} return; }
   S.pendingAf = { plan: { title: String(h.title || 'My practice').slice(0, 80) }, items: items, mins: Math.max(1, Math.min(300, +h.mins || 1)), feel: 4, mine: '', note: '', talk: false };
 }
 function showPending() {
+  if (S.wantLog && S.id && !S.pendingRun && !S.pendingAf) { S.wantLog = false; S.view = 'log'; return; }
+  if (S.pendingRun && S.id) {
+    var run = S.pendingRun; S.pendingRun = null;
+    try { localStorage.removeItem(HANDOFF); } catch (e) {}
+    startRun(run); return;
+  }
   if (!S.pendingAf || !S.id) return;
   S.af = S.pendingAf; S.pendingAf = null; S.view = 'after';
   try { localStorage.removeItem(HANDOFF); } catch (e) {}
@@ -668,6 +817,7 @@ if (S.id && S.id.code) {
     render();
   }).catch(function () { flush(); });
 }
+if (location.hash === '#log') S.wantLog = true;
 readHandoff();
 showPending();
 loadData();
