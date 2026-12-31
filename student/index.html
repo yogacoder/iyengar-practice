@@ -36,11 +36,24 @@ a{color:inherit}
 .hero .eyebrow{color:var(--onnavy2)}
 .hero h2{font-weight:500;font-size:24px;line-height:30px;color:var(--onnavy)}
 .hero .meta{font-size:13px;color:var(--onnavy2);font-weight:400}
+.hero.compact{padding:16px;gap:8px}.hero.compact h2{font-size:20px;line-height:26px}
+.hero .btn.ghost{border-color:rgba(255,255,255,.45);color:var(--onnavy)}
+.loadrow{display:flex;gap:14px;align-items:center}
+.spin{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--rule);border-top-color:var(--sel);animation:spin .9s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none;border-top-color:var(--rule);border-right-color:var(--sel)}}
+.numin{flex:1;min-width:0;min-height:48px;text-align:center;font:inherit;font-family:Lora,Georgia,serif;font-size:24px;color:var(--ink);background:transparent;border:.5px solid var(--rule);border-radius:7px}
+.datein{width:100%;min-height:48px;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:.5px solid var(--rule);border-radius:7px;padding:0 12px}
 .btn{min-height:46px;padding:0 20px;border-radius:7px;border:none;background:var(--btn);color:var(--onbtn);font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
 .btn.ghost{background:transparent;border:.5px solid var(--rule);color:var(--mid)}
 .hero .btn.ghost{border-color:rgba(255,255,255,.4);color:var(--onnavy)}
 [data-theme=warm] .hero .btn.ghost{border-color:var(--rule)}
 .btn:disabled{opacity:.45;cursor:default}
+.seg{display:flex;background:var(--card);border-radius:10px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;border:none;border-radius:7px;background:transparent;color:var(--mid);font-size:14px;font-weight:500;cursor:pointer}
+.seg button.on{background:var(--sel);color:var(--onsel)}
+.q{font-family:Lora,Georgia,serif;font-style:italic;font-size:19px;line-height:28px;color:var(--ink)}
+.jtxt{white-space:pre-wrap;word-break:break-word}
 .row{display:flex;gap:10px}
 .row>*{flex:1}
 .link{background:none;border:none;color:var(--ink);font-size:14px;font-weight:500;text-decoration:underline;cursor:pointer;padding:10px 0;min-height:44px;text-align:left}
@@ -132,7 +145,7 @@ var CFG = {
   email: 'iyengarnorwich@proton.me',
   phoneShow: '07888 655342',
   whatsapp: '447888655342',
-  version: '1.3.1'
+  version: '1.5'
 };
 
 /* ---------- Poses (built in, so the app opens before the sheet loads) ---------- */
@@ -205,15 +218,16 @@ function table(rows) { // array of objects keyed by lower-case header
 
 /* ---------- State ---------- */
 var HANDOFF = 'iv-handoff-v1';
-var K = { id: 'ivs-id-v1', log: 'ivs-log-v1', kit: 'ivs-kit-v1', theme: 'ivs-theme-v1', cues: 'ivs-cues-v1', pmode: 'ivs-pmode-v1', cache: 'ivs-cache-v1', bak: 'ivs-backup-v1' };
-var DATA = { plans: [], reading: [], kit: [], eng: {}, imgfile: {}, loaded: false, demo: false };
+var K = { id: 'ivs-id-v1', log: 'ivs-log-v1', kit: 'ivs-kit-v1', theme: 'ivs-theme-v1', cues: 'ivs-cues-v1', pmode: 'ivs-pmode-v1', cache: 'ivs-cache-v1', bak: 'ivs-backup-v1', jr: 'ivs-journal-v1', jo: 'ivs-jopts-v1' };
+var DATA = { plans: [], reading: [], kit: [], eng: {}, imgfile: {}, loaded: false, demo: false, cached: false };
 var S = {
   view: 'home',
   id: lsGet(K.id, null),
   focus: null,
   pr: null, af: null,
   welcomeCode: '', welcomeOk: false, welcomeErr: '',
-  codeBad: false
+  codeBad: false,
+  t0: Date.now(), inclassArmed: null
 };
 var qs = new URLSearchParams(location.search);
 if (qs.get('plan')) S.focus = qs.get('plan');
@@ -230,7 +244,7 @@ var Backend = {
   },
   hello: function (code) { return this.call_({ action: 'hello', code: code }); },
   logEntry: function (code, e) {
-    return this.call_({ action: 'log', code: code, entryId: e.id, date: e.date, minutes: e.mins, feel: e.feel, talk: !!e.talk,
+    return this.call_({ action: 'log', code: code, entryId: e.id, date: e.date, minutes: e.mins, feel: e.attended ? undefined : e.feel, attended: e.attended ? true : undefined, talk: !!e.talk,
       done: e.done, skipped: e.skipped, practice: e.title, note: e.note });
   }
 };
@@ -261,6 +275,22 @@ function flush() {
 }
 window.addEventListener('online', flush);
 
+function isLoading() { return !DATA.loaded && !DATA.cached && !DATA.demo; }
+function loadingCard() {
+  var slow = Date.now() - S.t0 > 8000;
+  return '<div class="card loadrow" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><div><h2>' + (slow ? 'Still loading' : 'Loading') + '</h2><p style="margin:2px 0 0">' + (slow ? 'This can take a moment on a slow connection. Please keep this page open.' : 'Getting this week\'s practice ready.') + '</p></div></div>';
+}
+function planDone(plan) { var l = logSorted(); for (var i = 0; i < l.length; i++) if (l[i].planKey && l[i].planKey === plan.key) return l[i]; return null; }
+function isoFromDn(n) { return new Date(n * 864e5).toISOString().slice(0, 10); }
+function logInClass(plan) {
+  var t = ldate(), age = plan.date ? dn(t) - dn(plan.date) : -1, when = age >= 0 && age <= 7 ? plan.date : t;
+  var send = !!(S.id && S.id.code && !S.codeBad);
+  var entry = { id: rid(), date: when, when: new Date().toISOString(), mins: planMins(plan), feel: 0, attended: true, planKey: plan.key, title: plan.title,
+    done: plan.poses.map(function (x) { return String(x.id); }), skipped: [], kind: 'class', mine: '', note: '', talk: false, share: send, sent: false };
+  saveEntry(entry); S.inclassArmed = null; render();
+  if (send) { toast('Logged. Sending to Vicky now.'); flush().then(function () { var e2 = getLog().filter(function (x) { return x.id === entry.id; })[0]; if (e2 && e2.sent === true) toast('Sent to Vicky'); else if (e2 && e2.sent === 'rejected') toast('Logged here, but I could not take it. Please message me.'); else if (e2 && !e2.sent) toast('Logged. I will send it when you are online.'); }); }
+  else toast('Logged on this phone');
+}
 function saveEntry(entry) { var l = getLog(); l.push(entry); setLog(l); }
 function weekStrip() {
   var t = ldate(), ws = monday(t), wn = dn(ws), tn = dn(t), counts = [0, 0, 0, 0, 0, 0, 0];
@@ -287,8 +317,8 @@ function parsePlans(rows) {
 function parseReading(rows) {
   return rows.map(function (r) {
     var sec = (r['section'] || '').trim(), mk = toMonthKey(r['month']), low = sec.toLowerCase();
-    var kind = low === 'list' ? 'list' : (low === 'month' || mk) ? 'month' : 'list';
-    return { section: kind, sec: (low === 'month' || low === 'list') ? '' : sec, month: mk, title: r['title'] || '', author: r['author'] || '', passage: r['passage'] || '', note: r['note'] || '', tag: r['tag'] || '', order: +r['order'] || 999 };
+    var kind = low === 'prompt' ? 'prompt' : low === 'list' ? 'list' : (low === 'month' || mk) ? 'month' : 'list';
+    return { section: kind, sec: (low === 'month' || low === 'list' || low === 'prompt') ? '' : sec, month: mk, title: r['title'] || '', author: r['author'] || '', passage: r['passage'] || '', note: r['note'] || '', tag: r['tag'] || '', order: +r['order'] || 999, questions: (r['questions'] || '').split(';').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6) };
   }).filter(function (r) { return r.title; });
 }
 function parseKit(rows) {
@@ -297,9 +327,11 @@ function parseKit(rows) {
 }
 function loadData() {
   var cache = lsGet(K.cache, null);
+  DATA.cached = !!(cache && ((cache.plans || []).length || (cache.reading || []).length || (cache.kit || []).length));
   if (cache) { DATA.plans = cache.plans || []; DATA.reading = cache.reading || []; DATA.kit = cache.kit || []; DATA.eng = cache.eng || {}; DATA.imgfile = cache.imgfile || {}; }
   if (DATA.demo) { demoData(); render(); return; }
   var g = CFG.gids;
+  setTimeout(function () { if (!DATA.loaded) render(); }, 8000);
   Promise.all([fetchTab(g.poses).catch(function () { return null; }), fetchTab(g.plans).catch(function () { return null; }),
     fetchTab(g.reading).catch(function () { return null; }), fetchTab(g.kit).catch(function () { return null; })]).then(function (r) {
     if (r[0]) r[0].forEach(function (o) { var id = +o['id']; if (!id) return; if (o['english name']) DATA.eng[id] = o['english name']; if (o['image file name']) DATA.imgfile[id] = o['image file name']; });
@@ -404,7 +436,7 @@ function header(eyebrow, title, sub) {
   return '<div class="top"><div><div class="eyebrow">' + esc(eyebrow) + '</div><h1>' + esc(title) + '</h1>' + (sub ? '<div style="color:var(--mid)">' + esc(sub) + '</div>' : '') + '</div>' +
     '<button class="gear" data-act="go" data-v="settings" aria-label="Settings">' + svg('gear', 20) + '</button></div>';
 }
-function toast(msg) { var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3800); }
+function toast(msg) { Array.prototype.forEach.call(document.querySelectorAll('.toast'), function (o) { o.remove(); }); var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3800); }
 
 var CONSENT = '<p><b style="color:var(--ink);font-weight:500">Before you start</b></p>' +
   '<p>I\'m Vicky, and I run Iyengar Victoria. If you choose to send me your practice, I see which poses you did, how long you practised and how it felt, under your student code and not your name. If you\'re on guided practice, I also see any note you write to me.</p>' +
@@ -437,21 +469,28 @@ function vHome() {
   var log = getLog();
   if (log.length >= 5 && Date.now() - (lsGet(K.bak, 0) || 0) > 30 * 864e5) out += '<div class="sec" style="padding-top:16px"><div class="note">Your practice log lives on this phone. <button class="link" style="padding:0;min-height:0" data-act="go" data-v="settings">Save a backup</button> so you never lose it.</div></div>';
   if (S.codeBad) out += '<div class="sec" style="padding-top:16px"><div class="note err" role="alert">I could not recognise your student code, so nothing is being sent. Please message me and I will check it.</div></div>';
-  if (plan) {
-    out += '<div class="sec" style="padding-top:16px"><div class="hero"><div class="eyebrow">' + (S.focus && plan.key === S.focus ? 'Shared with you' : 'From my last class') + '</div><h2>' + esc(plan.title) + '</h2>' +
-      '<div class="meta">' + planMins(plan) + ' minutes · ' + plan.poses.length + ' poses' + (planProps(plan).length ? ' · ' + esc(planProps(plan).join(', ')) : '') + '</div>' +
+  var done = plan ? planDone(plan) : null, shared = !!(S.focus && plan && plan.key === S.focus), own = buildOwn();
+  if (isLoading()) {
+    out += '<div class="sec" style="padding-top:16px">' + loadingCard() + '</div>';
+  } else if (plan && done) {
+    out += '<div class="sec" style="padding-top:16px"><div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">' + (shared ? 'Shared with you' : 'From my last class') + '</div><h2>' + esc(plan.title) + '</h2>' +
+      '<div class="small">Done \u00b7 ' + esc(longDate(done.date)) + (done.attended ? ' \u00b7 in class' : '') + '</div>' +
+      '<div><button class="btn ghost" data-act="begin" data-k="' + esc(plan.key) + '">Practise it again</button></div></div></div>' + own;
+  } else if (plan) {
+    var armed = S.inclassArmed === plan.key;
+    out += '<div class="sec" style="padding-top:16px"><div class="hero compact"><div class="eyebrow">' + (shared ? 'Shared with you' : 'From my last class') + '</div><h2>' + esc(plan.title) + '</h2>' +
+      '<div class="meta">' + planMins(plan) + ' minutes \u00b7 ' + plan.poses.length + ' poses' + (planProps(plan).length ? ' \u00b7 ' + esc(planProps(plan).join(', ')) : '') + '</div>' +
       (plan.note ? '<div class="meta" style="font-style:italic">' + esc(plan.note) + '</div>' : '') +
-      '<div class="row" style="margin-top:4px"><button class="btn" data-act="begin" data-k="' + esc(plan.key) + '">Start practice</button><button class="btn ghost" data-act="share" data-k="' + esc(plan.key) + '">Share link</button></div></div></div>';
+      '<div class="row" style="margin-top:4px"><button class="btn" data-act="begin" data-k="' + esc(plan.key) + '">Start practice</button>' +
+      (shared ? '' : '<button class="btn ghost" data-act="inclass" data-k="' + esc(plan.key) + '">' + (armed ? 'Tap again to confirm' : 'I did this in class') + '</button>') + '</div>' +
+      (armed ? '<div class="meta">This logs it as a class practice' + (S.id && S.id.code && !S.codeBad ? ' and sends it to me' : ' on this phone') + '.</div>' : '') + '</div></div>';
   } else {
     out += '<div class="sec" style="padding-top:16px"><div class="card"><h2>My next practice will appear here</h2><p style="margin-top:6px">In the meantime, try one of the starter practices.</p><button class="btn" data-act="go" data-v="plans">See starters</button></div></div>';
   }
   out += feed();
-  var st = starters();
-  out += '<div class="sec"><div class="eyebrow">Build your own</div><div class="card" style="display:flex;flex-direction:column;gap:12px">' +
-    (st.length ? '<h2>How long do you have?</h2><div class="chips">' + st.map(function (p) { return '<button class="chip" data-act="begin" data-k="' + esc(p.key) + '">' + (p.minutes ? p.minutes + ' min' : esc(p.title)) + '</button>'; }).join('') + '</div>' : '<h2>Make a practice of your own</h2>') +
-    '<a class="btn ghost" href="' + esc(CFG.builder) + '">' + (st.length ? 'Or build one from scratch' : 'Build a practice') + '</a>' +
-    '<div class="small">If you have an injury or a health condition, check with me or your doctor before you practise.</div></div></div>';
+  if (!(plan && done)) out += own;
   if (plan && planProps(plan).length) out += '<div class="sec"><div class="eyebrow">What you need for this practice</div>' + propsList(planProps(plan)) + '<div class="note">Props keep you safe in each pose, so I do not suggest substitutes. I can order the right ones for you.</div></div>';
+  out += thoughtCard();
   var mp = monthPick();
   if (mp) out += '<div class="sec"><div class="eyebrow">Reading</div><div class="hero"><div class="eyebrow">This month · ' + MONTHS[+ldate().slice(5, 7) - 1] + '</div><h2 style="font-size:20px;line-height:26px">' + esc(mp.title) + (mp.passage ? ': ' + esc(mp.passage) : '') + '</h2>' + (mp.sec ? '<div class="meta">' + esc(mp.sec) + '</div>' : '') + (mp.note ? '<div class="meta">' + esc(mp.note) + '</div>' : '') + '</div><button class="link" data-act="go" data-v="reading">See the reading list</button></div>';
   out += '<div class="sec"><div class="eyebrow">Guidance from me</div><div class="note"><h2 style="margin-bottom:6px">' + (id && id.plan === 'Guided' ? 'You are on guided practice' : 'A plan shaped for you') + '</h2>' +
@@ -459,6 +498,14 @@ function vHome() {
     '<div style="margin-top:10px"><a class="btn ghost" href="https://wa.me/' + CFG.whatsapp + '" target="_blank" rel="noopener">Message me on WhatsApp</a></div></div></div>';
   out += '<div style="height:36px"></div>' + nav();
   return out;
+}
+
+function buildOwn() {
+  var st = starters();
+  return '<div class="sec"><div class="eyebrow">Build your own</div><div class="card" style="display:flex;flex-direction:column;gap:12px">' +
+    (st.length ? '<h2>How long do you have?</h2><div class="chips">' + st.map(function (p) { return '<button class="chip" data-act="begin" data-k="' + esc(p.key) + '">' + (p.minutes ? p.minutes + ' min' : esc(p.title)) + '</button>'; }).join('') + '</div>' : '<h2>Make a practice of your own</h2>') +
+    '<a class="btn ghost" href="' + esc(CFG.builder) + '">' + (st.length ? 'Or build one from scratch' : 'Build a practice') + '</a>' +
+    '<div class="small">If you have an injury or a health condition, check with me or your doctor before you practise.</div></div></div>';
 }
 
 function propRow(name, compact) {   // compact: a prop a practice needs (by its standard name)
@@ -482,7 +529,8 @@ function vPlans() {
   out += '<div class="sec" style="padding-top:14px">';
   if (plan) out += '<div class="eyebrow">My last class</div><div class="list"><div class="li"><div class="t"><div class="n">' + esc(plan.title) + '</div><div class="s">' + planMins(plan) + ' min · ' + plan.poses.length + ' poses</div></div><button class="btn" data-act="begin" data-k="' + esc(plan.key) + '">Start</button></div></div>';
   if (st.length) out += '<div class="eyebrow" style="margin-top:14px">Starter practices</div><div class="list">' + st.map(function (p) { return '<div class="li"><div class="t"><div class="n">' + esc(p.title) + '</div><div class="s">' + planMins(p) + ' min · ' + p.poses.length + ' poses</div></div><button class="btn" data-act="begin" data-k="' + esc(p.key) + '">Start</button></div>'; }).join('') + '</div>';
-  if (!plan && !st.length) out += '<div class="card"><h2>Nothing published yet</h2><p style="margin-top:6px">My practices will appear here as soon as I add them. In the meantime you can build your own.</p></div>';
+  if (isLoading() && !plan && !st.length) out += loadingCard();
+  else if (!plan && !st.length) out += '<div class="card"><h2>Nothing published yet</h2><p style="margin-top:6px">My practices will appear here as soon as I add them. In the meantime you can build your own.</p></div>';
   out += '<div class="eyebrow" style="margin-top:14px">Build your own</div><div class="list"><div class="li"><div class="t"><div class="n">Build a practice</div><div class="s">Choose your poses, props and holds, then practise here.</div></div><a class="btn" href="' + esc(CFG.builder) + '">Build</a></div></div>';
   return out + '</div><div style="height:36px"></div>' + nav();
 }
@@ -516,7 +564,10 @@ function canSendLater(e) {
 function vLog() {
   var log = logSorted();
   var mo = ldate().slice(0, 7), m = log.filter(function (e) { return e.date.slice(0, 7) === mo; }), mins = m.reduce(function (a, e) { return a + (+e.mins || 0); }, 0);
-  var out = header('Iyengar Victoria · Log', 'Practice log', 'Kept on this phone. Send me the ones you choose.');
+  var jt = S.logTab === 'journal';
+  var out = header('Iyengar Victoria · Log', jt ? 'Journal' : 'Practice log', jt ? 'Your own words. Kept on this phone.' : 'Kept on this phone. Send me the ones you choose.');
+  out += '<div class="sec" style="padding-top:14px"><div class="seg" role="group" aria-label="Log view"><button data-act="logtab" data-t="practice" class="' + (jt ? '' : 'on') + '" aria-pressed="' + !jt + '">Practice</button><button data-act="logtab" data-t="journal" class="' + (jt ? 'on' : '') + '" aria-pressed="' + jt + '">Journal</button></div></div>';
+  if (jt) return out + vJournalBody() + '<div style="height:36px"></div>' + nav();
   out += '<div class="sec" style="padding-top:14px"><div class="row"><div class="card"><div class="big">' + m.length + '</div><div class="small">' + (m.length === 1 ? 'practice' : 'practices') + ' this month</div></div><div class="card"><div class="big">' + mins + '</div><div class="small">minutes this month</div></div><div class="card"><div class="big">' + log.length + '</div><div class="small">in total</div></div></div>';
   if (log.length) out += calendar(log);
   if (S.logDay) { log = log.filter(function (e) { return e.date === S.logDay; }); out += '<div class="calh"><div class="eyebrow">' + esc(longDate(S.logDay)) + '</div><button class="link" data-act="calday" data-d="' + S.logDay + '">Show all</button></div>' + (log.length ? '' : '<div class="small">Nothing logged that day.</div>'); }
@@ -542,7 +593,7 @@ function vLog() {
 }
 function vProps() {
   var out = header('Iyengar Victoria · Props', 'Props', 'The kit I recommend');
-  out += '<div class="sec" style="padding-top:14px">' + (DATA.kit.length ? '<div class="list">' + DATA.kit.map(kitRow).join('') + '</div>' : '<div class="card"><h2>My recommended kit is on its way</h2><p style="margin-top:6px">I am putting it together. Message me if you would like advice before then.</p></div>') +
+  out += '<div class="sec" style="padding-top:14px">' + (DATA.kit.length ? '<div class="list">' + DATA.kit.map(kitRow).join('') + '</div>' : isLoading() ? loadingCard() : '<div class="card"><h2>My recommended kit is on its way</h2><p style="margin-top:6px">I am putting it together. Message me if you would like advice before then.</p></div>') +
     '<div class="note">Props keep you safe in each pose, so I do not suggest substitutes. Tap "Order from me" and I will send you the price and how to pay.</div></div><div style="height:36px"></div>' + nav();
   return out;
 }
@@ -550,9 +601,10 @@ function vReading() {
   var out = header('Iyengar Victoria · Reading', 'Reading', ''), mp = monthPick(), l = readingList();
   out += '<div class="sec" style="padding-top:14px">';
   if (mp) out += '<div class="hero"><div class="eyebrow">This month · ' + MONTHS[+ldate().slice(5, 7) - 1] + '</div><h2 style="font-size:20px;line-height:26px">' + esc(mp.title) + '</h2>' + (mp.sec ? '<div class="meta">' + esc(mp.sec) + '</div>' : '') + (mp.passage ? '<div class="meta">' + esc(mp.passage) + '</div>' : '') + (mp.note ? '<div class="meta">' + esc(mp.note) + '</div>' : '') + '</div>';
+  if (mp) out += readingReflect(mp);
   var ea = earlierReading();
   if (ea.length) out += '<details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:500">Earlier months (' + ea.length + ')</summary><div class="list" style="margin-top:8px">' + ea.map(function (x) { return '<div class="li"><div class="t"><div class="n" style="font-family:Lora,Georgia,serif;font-style:italic;font-weight:400;font-size:16px">' + esc(x.r.title) + (x.r.passage ? ': ' + esc(x.r.passage) : '') + '</div><div class="s">' + MONTHS[+x.k.slice(5, 7) - 1] + (x.full ? ' ' + x.k.slice(0, 4) : '') + (x.r.sec ? ' \u00b7 ' + esc(x.r.sec) : '') + '</div></div></div>'; }).join('') + '</div></details>';
-  out += l.length ? '<div class="eyebrow" style="margin-top:8px">Reading list</div><div class="list">' + l.map(function (r) { return '<div class="li"><div class="t"><div class="n" style="font-family:Lora,Georgia,serif;font-style:italic;font-weight:400;font-size:16px">' + esc(r.title) + '</div><div class="s">' + esc(r.author) + '</div></div>' + (r.tag ? '<span class="pill">' + esc(r.tag) + '</span>' : '') + '</div>'; }).join('') + '</div>' : (mp ? '' : '<div class="card"><h2>My reading list is on its way</h2></div>');
+  out += l.length ? '<div class="eyebrow" style="margin-top:8px">Reading list</div><div class="list">' + l.map(function (r) { return '<div class="li"><div class="t"><div class="n" style="font-family:Lora,Georgia,serif;font-style:italic;font-weight:400;font-size:16px">' + esc(r.title) + '</div><div class="s">' + esc(r.author) + '</div></div>' + (r.tag ? '<span class="pill">' + esc(r.tag) + '</span>' : '') + '</div>'; }).join('') + '</div>' : (mp ? '' : (isLoading() ? loadingCard() : '<div class="card"><h2>My reading list is on its way</h2></div>'));
   return out + '</div><div style="height:36px"></div>' + nav();
 }
 
@@ -563,12 +615,96 @@ function vSettings() {
     (id && id.code ? '<button class="pill" data-act="forget">Remove code</button>' : '<button class="pill" data-act="addcode">Add a code</button>') + '</div></div>';
   out += '<div class="eyebrow" style="margin-top:14px">Look</div><div class="chips"><button class="chip' + (th === 'light' ? ' on' : '') + '" data-act="theme" data-t="light">Light</button><button class="chip' + (th === 'warm' ? ' on' : '') + '" data-act="theme" data-t="warm">Warm</button></div>';
   out += '<div class="eyebrow" style="margin-top:14px">Practising</div><div class="chips" style="margin-bottom:10px"><button class="chip' + (lsGet(K.pmode, 'step') !== 'list' ? ' on' : '') + '" data-act="pmode" data-m="step">One at a time</button><button class="chip' + (lsGet(K.pmode, 'step') === 'list' ? ' on' : '') + '" data-act="pmode" data-m="list">List</button></div><div class="chips"><button class="chip' + (lsGet(K.cues, true) ? ' on' : '') + '" data-act="cues" aria-pressed="' + (lsGet(K.cues, true) ? 'true' : 'false') + '">Posture prompts: ' + (lsGet(K.cues, true) ? 'on' : 'off') + '</button></div>';
-  out += '<div class="eyebrow" style="margin-top:14px">Your practice log</div><div class="card"><p>' + log.length + ' ' + (log.length === 1 ? 'practice' : 'practices') + ' saved on this phone. ' + (bak ? 'Last backup: ' + longDate(ldate(new Date(bak))) + '.' : 'Not backed up yet.') + '</p><div class="row"><button class="btn" data-act="export">Save a backup</button><label class="btn ghost" style="cursor:pointer">Restore<input type="file" id="imp" accept=".json,application/json" style="display:none"></label></div>' +
+  out += '<div class="eyebrow" style="margin-top:14px">Thought for the week</div><div class="chips"><button class="chip' + (!jopts().off ? ' on' : '') + '" data-act="jopt" data-v="on" aria-pressed="' + !jopts().off + '">Show on Home</button><button class="chip' + (jopts().off ? ' on' : '') + '" data-act="jopt" data-v="off" aria-pressed="' + !!jopts().off + '">Hide</button></div>';
+  out += '<div class="eyebrow" style="margin-top:14px">Your practice log</div><div class="card"><p>' + log.length + ' ' + (log.length === 1 ? 'practice' : 'practices') + ' saved on this phone' + (getJr().length ? ', and ' + getJr().length + (getJr().length === 1 ? ' journal entry' : ' journal entries') : '') + '. ' + (bak ? 'Last backup: ' + longDate(ldate(new Date(bak))) + '.' : 'Not backed up yet.') + '</p><div class="row"><button class="btn" data-act="export">Save a backup</button><label class="btn ghost" style="cursor:pointer">Restore<input type="file" id="imp" accept=".json,application/json" style="display:none"></label></div>' +
     '<div class="small" style="margin-top:10px">To keep the app handy, add it to your Home Screen from your browser\'s share or menu button. That also stops your phone from clearing your log.</div></div>';
   out += '<div class="eyebrow" style="margin-top:14px">Your information</div><div class="card">' + CONSENT.replace('<p><b style="color:var(--ink);font-weight:500">Before you start</b></p>', '') +
     '<div class="row"><a class="btn ghost" href="mailto:' + esc(CFG.email) + '?subject=' + encodeURIComponent('Please delete my information') + '">Ask me to delete it</a><a class="btn ghost" href="https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent('Hello Vicky, please delete my information from the practice app.') + '" target="_blank" rel="noopener">WhatsApp me</a></div></div>';
-  out += '<button class="link" data-act="wipe" style="color:var(--mid)">Delete my practice log from this phone</button><div class="small">Version ' + CFG.version + '</div></div><div style="height:40px"></div>';
+  out += '<button class="link" data-act="wipe" style="color:var(--mid)">Delete my practice log and journal from this phone</button><div class="small">Version ' + CFG.version + '</div></div><div style="height:40px"></div>';
   return out;
+}
+
+/* ---------- Journal (private: lives on this phone, never sent) ---------- */
+var PROMPTS = [
+  'Where in your practice this week did you find steadiness, and what helped?',
+  'What did you notice first when you came to the mat this week?',
+  'When did you last practise something you found difficult, and what did you do about it?',
+  'What is one thing you would like to understand better in your practice?',
+  'Which pose do you look forward to, and why?',
+  'What helped you to show up when you did not feel like it?',
+  'Where did your attention wander, and how did you bring it back?',
+  'What would you like to carry from your practice into the rest of your week?',
+  'What is one thing a teacher has said that has stayed with you?',
+  'What does a good practice mean to you right now?',
+  'Where do you tend to rush, in practice or elsewhere?',
+  'What are you grateful for in your practice at the moment?'
+];
+var GENERIC_Q = [
+  'What did this passage ask of you that you did not expect?',
+  'Where does it sit easily with how you practise, and where does it rub?',
+  'Which word or phrase will you carry into your next practice?',
+  'What would you like to ask me or another student about it?'
+];
+function getJr() { var l = lsGet(K.jr, []); return Array.isArray(l) ? l : []; }
+function setJr(l) { lsSet(K.jr, l); }
+function jopts() { var o = lsGet(K.jo, {}); return o && typeof o === 'object' ? o : {}; }
+function promptSet() { var sp = DATA.reading.filter(function (r) { return r.section === 'prompt'; }).map(function (r) { return r.title; }); return sp.length ? sp : PROMPTS; }
+function promptAt(n) { var set = promptSet(), base = Math.floor(dn(monday(ldate())) / 7); return set[((base + n) % set.length + set.length) % set.length]; }
+function readingQs(mp) { return mp && mp.questions && mp.questions.length ? mp.questions : GENERIC_Q; }
+function jrSorted() { return getJr().slice().sort(function (a, b) { return (a.when || '') < (b.when || '') ? 1 : -1; }); }
+function jrWhen() { return new Date().toISOString(); }
+function jrKindLabel(k) { return k === 'reading' ? 'Reading' : k === 'thought' ? 'Thought' : k === 'practice' ? 'Practice note' : 'My words'; }
+function jrCard(e) {
+  var open = S.jOpen === e.id, long = e.text.length > 220, body = open || !long ? e.text : e.text.slice(0, 220).replace(/\s+\S*$/, '') + '\u2026';
+  var h = '<div class="card" style="padding:0"><button class="link" style="width:100%;padding:14px 16px 6px;text-decoration:none;display:block;font-weight:400" data-act="jopen" data-id="' + esc(e.id) + '" aria-expanded="' + open + '">' +
+    '<span class="small" style="display:flex;justify-content:space-between"><span>' + esc(longDate(e.date)) + '</span><span style="font-weight:500">' + jrKindLabel(e.kind) + '</span></span>' +
+    (e.prompt ? '<span class="n" style="display:block;font-family:Lora,Georgia,serif;font-size:16px;line-height:24px;font-weight:400;color:var(--ink);margin-top:4px">' + esc(e.prompt) + '</span>' : '') +
+    '<span class="jtxt" style="display:block;font-size:14px;line-height:22px;color:var(--mid);margin-top:4px">' + esc(body) + '</span></button>';
+  if (open && e.kind !== 'practice') h += '<div class="row" style="padding:6px 16px 14px"><button class="btn ghost" data-act="jedit" data-id="' + esc(e.id) + '">Edit</button><button class="btn ghost" data-act="jdel" data-id="' + esc(e.id) + '">' + (S.jArmed === e.id ? 'Tap again to delete' : 'Delete') + '</button></div>';
+  else if (open) h += '<div class="small" style="padding:0 16px 14px">This note belongs to a practice. Open it in the Practice view to change it.</div>';
+  else h += '<div style="height:10px"></div>';
+  return h + '</div>';
+}
+function journalItems() {
+  var items = getJr().map(function (e) { return { id: e.id, date: e.date, when: e.when || '', kind: e.kind, prompt: e.prompt || '', text: e.text || '' }; });
+  getLog().forEach(function (e) { if (e.mine && String(e.mine).trim()) items.push({ id: 'p-' + e.id, date: e.date, when: e.when || e.date, kind: 'practice', prompt: e.title || 'Practice', text: String(e.mine) }); });
+  return items.sort(function (a, b) { return a.when < b.when ? 1 : a.when > b.when ? -1 : 0; });
+}
+function vJournalBody() {
+  var items = journalItems(), out = '<div class="sec" style="padding-top:14px">';
+  out += '<button class="btn" data-act="jnew">Write something</button>';
+  if (!items.length) out += '<div class="card"><h2>Nothing here yet</h2><p style="margin-top:6px">This is a quiet place for your own thoughts about practice and reading. Write when you feel like it, and leave it when you do not.</p></div>';
+  else out += items.map(jrCard).join('');
+  out += '<div class="small">Your journal stays on this phone. Nobody else sees it, and I never receive it. It is included when you save a backup. This is not the place for medical information.</div></div>';
+  return out;
+}
+function readingReflect(mp) {
+  var out = '<div style="display:flex;flex-direction:column;gap:12px;margin-top:18px"><div class="eyebrow">To reflect on</div><div class="card" style="padding:2px 16px">' + readingQs(mp).map(function (q, i, a) {
+    return '<div class="li"' + (i === a.length - 1 ? ' style="border-bottom:none"' : '') + '><div class="t"><div class="n" style="font-weight:400">' + esc(q) + '</div></div><button class="pill" data-act="jq" data-i="' + i + '" aria-label="Write about: ' + esc(q) + '">Write</button></div>';
+  }).join('') + '</div>';
+  var mk = ldate().slice(0, 7), mine = jrSorted().filter(function (e) { return e.kind === 'reading' && e.ref === mk; });
+  if (mine.length) out += '<div class="eyebrow" style="margin-top:8px">Your reflections on this reading \u00b7 ' + mine.length + '</div>' + mine.map(jrCard).join('');
+  return out + '<div class="small">Private to this phone.</div></div>';
+}
+function vJwrite() {
+  var w = S.jw, editing = !!w.id;
+  var label = w.kind === 'thought' ? 'Thought for the week' : w.kind === 'reading' ? 'Reading question' : '';
+  var out = '<div class="full"><div><div class="top"><div><div class="eyebrow">' + (editing ? 'Edit reflection' : 'New reflection') + '</div><h1>' + (w.kind === 'free' ? 'Write something' : 'Your reflection') + '</h1></div></div><div class="sec" style="padding-top:8px">';
+  if (w.prompt) {
+    out += '<div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">' + label + '</div><div class="q">' + esc(w.prompt) + '</div>' +
+      (w.kind === 'thought' && !editing ? '<div><button class="link" data-act="jother" style="padding:0;min-height:44px">Another thought</button></div>' : '') + '</div>';
+  }
+  out += '<div><label class="f" for="jtext">' + (w.kind === 'free' ? 'What is on your mind?' : 'Your words') + '</label><textarea id="jtext" maxlength="5000" style="min-height:200px" placeholder="A few lines is plenty.">' + esc(w.text) + '</textarea>' +
+    '<div class="small">Saved on this phone only. Nobody else sees it, and I never receive it.</div></div>';
+  out += '<div style="display:flex;flex-direction:column;gap:10px"><button class="btn" data-act="jsave">Save to my journal</button><button class="link" data-act="jleave" style="color:var(--mid)">Leave without saving</button></div>';
+  out += '<div class="note">This is not the place for medical information. For anything about injury or health, speak to me or your doctor.</div>';
+  return out + '</div></div></div>';
+}
+function thoughtCard() {
+  var o = jopts(), wk = monday(ldate());
+  if (o.off || o.hide === wk) return '';
+  return '<div class="sec"><div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">A thought for the week</div><div class="q">' + esc(promptAt(0)) + '</div>' +
+    '<div class="row"><button class="btn ghost" data-act="jthought">Write a few lines</button><button class="btn ghost" data-act="jhide">Not this week</button></div></div></div>';
 }
 
 /* ---------- Practise ---------- */
@@ -638,7 +774,7 @@ function advance(status) {
 function finishPractice() {
   var pr = S.pr, items = pr.plan.poses.map(function (x, i) { return { id: x.id, st: pr.res[i] === 'done' ? 'done' : 'skip' }; });
   var mins = Math.max(1, Math.round((Date.now() - pr.t0) / 60000));
-  S.af = { plan: pr.plan, items: items, mins: mins, feel: 4, mine: '', note: '', talk: false };
+  S.af = { plan: pr.plan, items: items, mins: mins, date: ldate(), feel: 4, mine: '', note: '', talk: false };
   S.pr = null; unlock(); S.view = 'after'; render();
 }
 
@@ -648,7 +784,9 @@ function vAfter() {
   out += '<div><div class="eyebrow" style="margin-bottom:8px">What you did</div><div class="list">' + a.items.map(function (it, i) {
     return '<div class="li">' + pic(it.id, true) + '<div class="t"><div class="n">' + esc(pname(it.id)) + '</div></div><button class="pill' + (it.st === 'done' ? ' fill' : '') + '" data-act="flip" data-i="' + i + '" aria-label="' + esc(pname(it.id)) + ': ' + (it.st === 'done' ? 'done' : 'skipped') + '. Tap to change.">' + (it.st === 'done' ? 'Done' : 'Skipped') + '</button></div>';
   }).join('') + '</div></div>';
-  out += '<div><label class="f" for="mins">Minutes</label><div class="row" style="align-items:center"><button class="btn ghost" data-act="mm" style="flex:none;min-width:48px" aria-label="One minute less">-</button><div class="big" style="text-align:center" id="minv">' + a.mins + '</div><button class="btn ghost" data-act="mp" style="flex:none;min-width:48px" aria-label="One minute more">+</button></div></div>';
+  out += '<div><label class="f" for="minv">Minutes</label><div class="row" style="align-items:center"><button class="btn ghost" data-act="mm" style="flex:none;min-width:48px" aria-label="One minute less">-</button><input class="numin" id="minv" type="number" inputmode="numeric" min="1" max="300" step="1" value="' + a.mins + '"><button class="btn ghost" data-act="mp" style="flex:none;min-width:48px" aria-label="One minute more">+</button></div><div class="small">Tap the number to type it, for example 40.</div></div>';
+  var tdy = ldate();
+  out += '<div><label class="f" for="pdate">Date</label><input class="datein" id="pdate" type="date" value="' + esc(a.date || tdy) + '" min="' + isoFromDn(dn(tdy) - 7) + '" max="' + tdy + '"><div class="small">Change this if you are logging a practice from earlier in the week.</div></div>';
   out += '<div><div style="display:flex;justify-content:space-between;align-items:baseline"><label class="f" for="feel">How did it feel?</label><span class="big" id="feelv">' + a.feel + ' <span style="font-size:14px;color:var(--mid)">of 5</span></span></div><div class="card" style="padding:12px 16px"><input type="range" id="feel" min="1" max="5" step="1" value="' + a.feel + '"><div style="display:flex;justify-content:space-between" class="small"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div><div style="display:flex;justify-content:space-between" class="small"><span>Heavy going</span><span>Light and easy</span></div></div></div>';
   out += '<div><label class="f" for="mine">Just for me</label><textarea id="mine" maxlength="1000">' + esc(a.mine) + '</textarea><div class="small">Saved on this phone only. Nobody else sees it.</div></div>';
   if (canSend) {
@@ -657,9 +795,12 @@ function vAfter() {
       : '<div class="note">Notes to me are part of guided practice. <a href="https://wa.me/' + CFG.whatsapp + '" target="_blank" rel="noopener">Ask me about it</a>.</div>';
     out += '<label class="chk"><input type="checkbox" id="talk"' + (a.talk ? ' checked' : '') + '><span>I\'d like a word with you</span></label>';
   }
+  if (canSend) out += guided
+    ? '<div class="note">Sending lets me see your practice and follow your progress, so I can plan with you. If you would rather keep it private, choose "Keep it for myself".</div>'
+    : '<div class="note">Sending lets me see how often you practise, so I can encourage you. Your notes stay on your phone. You can choose "Keep it for myself" instead.</div>';
   out += '<div style="display:flex;flex-direction:column;gap:10px">' + (canSend ? '<button class="btn" data-act="save" data-s="1">Send to Vicky</button><button class="btn ghost" data-act="save" data-s="0">Keep it for myself</button>' : '<button class="btn" data-act="save" data-s="0">Save</button>') + '</div>';
   out += '<button class="link" data-act="discard" style="color:var(--mid)">Leave without saving</button>';
-  if (canSend) out += '<div class="note">Sending shares the poses, minutes and how it felt with me, under your student code. This app is not the place for medical information.</div>';
+  if (canSend) out += '<div class="note">Sending shares the poses, minutes, date and how it felt with me, under your student code. This app is not the place for medical information.</div>';
   return out + '</div></div></div>';
 }
 
@@ -671,6 +812,7 @@ function render() {
   else if (v === 'plans') h = vPlans();
   else if (v === 'props') h = vProps();
   else if (v === 'reading') h = vReading();
+  else if (v === 'jwrite' && S.jw) h = vJwrite();
   else if (v === 'log') h = vLog();
   else if (v === 'settings') h = vSettings();
   else if (v === 'practise' && S.pr) h = vPractise();
@@ -683,14 +825,18 @@ function render() {
 document.addEventListener('input', function (e) {
   var t = e.target;
   if (t.id === 'code') S.welcomeCode = t.value;
+  else if (t.id === 'jtext' && S.jw) S.jw.text = t.value;
   else if (t.id === 'feel' && S.af) { S.af.feel = +t.value; var el = $('#feelv'); if (el) el.innerHTML = S.af.feel + ' <span style="font-size:14px;color:var(--mid)">of 5</span>'; }
   else if (t.id === 'mine' && S.af) S.af.mine = t.value;
+  else if (t.id === 'minv' && S.af) { var mv = Math.round(+t.value); if (mv >= 1 && mv <= 300) S.af.mins = mv; }
   else if (t.id === 'vnote' && S.af) S.af.note = t.value;
 });
 document.addEventListener('change', function (e) {
   var t = e.target;
   if (t.id === 'agree') S.welcomeOk = t.checked;
   else if (t.id === 'talk' && S.af) S.af.talk = t.checked;
+  else if (t.id === 'minv' && S.af) { var mv2 = Math.round(+t.value); S.af.mins = mv2 >= 1 && mv2 <= 300 ? mv2 : Math.min(300, Math.max(1, S.af.mins)); t.value = S.af.mins; }
+  else if (t.id === 'pdate' && S.af) { var td = ldate(), lo = isoFromDn(dn(td) - 7); if (/^\d{4}-\d{2}-\d{2}$/.test(t.value) && t.value >= lo && t.value <= td) S.af.date = t.value; else { t.value = S.af.date || td; toast('Please choose a date from the last 7 days'); } }
   else if (t.id === 'imp' && t.files && t.files[0]) importLog(t.files[0]);
 });
 
@@ -728,8 +874,30 @@ document.addEventListener('click', function (e) {
   else if (a === 'pback') { if (tickId) { clearInterval(tickId); tickId = null; } S.pr.i = Math.max(0, S.pr.i - 1); makeTimer(); render(); }
   else if (a === 'pend') { if (confirm('End this practice here? The poses you have not reached are marked as skipped.')) finishPractice(); }
   else if (a === 'flip') { var it = S.af.items[+b.getAttribute('data-i')]; it.st = it.st === 'done' ? 'skip' : 'done'; render(); }
-  else if (a === 'mm') { S.af.mins = Math.max(1, S.af.mins - 1); $('#minv').textContent = S.af.mins; }
-  else if (a === 'mp') { S.af.mins = Math.min(300, S.af.mins + 1); $('#minv').textContent = S.af.mins; }
+  else if (a === 'mm') { S.af.mins = Math.max(1, S.af.mins - 1); $('#minv').value = S.af.mins; }
+  else if (a === 'mp') { S.af.mins = Math.min(300, S.af.mins + 1); $('#minv').value = S.af.mins; }
+  else if (a === 'inclass') { var pk = b.getAttribute('data-k'), pl = DATA.plans.filter(function (x) { return x.key === pk; })[0]; if (pl) { if (S.inclassArmed === pk) logInClass(pl); else { S.inclassArmed = pk; render(); } } }
+  else if (a === 'logtab') { S.logTab = b.getAttribute('data-t') === 'journal' ? 'journal' : 'practice'; S.logOpen = null; S.jOpen = null; render(); }
+  else if (a === 'jhide') { var o1 = jopts(); o1.hide = monday(ldate()); lsSet(K.jo, o1); render(); }
+  else if (a === 'jnew') { S.jw = { kind: 'free', prompt: '', text: '', back: 'log' }; S.view = 'jwrite'; render(); window.scrollTo(0, 0); }
+  else if (a === 'jthought') { S.jw = { kind: 'thought', prompt: promptAt(0), pi: 0, text: '', back: S.view }; S.view = 'jwrite'; render(); window.scrollTo(0, 0); }
+  else if (a === 'jother') { S.jw.pi = (S.jw.pi || 0) + 1; S.jw.prompt = promptAt(S.jw.pi); render(); }
+  else if (a === 'jq') { var qs2 = readingQs(monthPick()), qi = +b.getAttribute('data-i'); if (qs2[qi]) { S.jw = { kind: 'reading', prompt: qs2[qi], ref: ldate().slice(0, 7), text: '', back: S.view }; S.view = 'jwrite'; render(); window.scrollTo(0, 0); } }
+  else if (a === 'jopen') { var jid = b.getAttribute('data-id'); S.jOpen = S.jOpen === jid ? null : jid; S.jArmed = null; render(); }
+  else if (a === 'jedit') { var je = getJr().filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]; if (je) { S.jw = { id: je.id, kind: je.kind, prompt: je.prompt || '', ref: je.ref || '', date: je.date, when: je.when, text: je.text || '', back: S.view }; S.view = 'jwrite'; render(); window.scrollTo(0, 0); } }
+  else if (a === 'jdel') { var jd = b.getAttribute('data-id'); if (S.jArmed === jd) { setJr(getJr().filter(function (x) { return x.id !== jd; })); S.jArmed = null; S.jOpen = null; toast('Deleted'); } else S.jArmed = jd; render(); }
+  else if (a === 'jsave') {
+    var w = S.jw, txt = (w.text || '').trim();
+    if (!txt) { toast('Write a few words first'); }
+    else {
+      var jl = getJr();
+      if (w.id) { var ex = jl.filter(function (x) { return x.id === w.id; })[0]; if (ex) { ex.text = txt; ex.edited = jrWhen(); } }
+      else jl.push({ id: rid(), date: ldate(), when: jrWhen(), kind: w.kind, prompt: w.prompt || '', ref: w.ref || '', text: txt });
+      setJr(jl); S.jw = null; S.logTab = 'journal'; S.jOpen = null; S.view = 'log'; toast('Saved to your journal'); render(); window.scrollTo(0, 0);
+    }
+  }
+  else if (a === 'jleave') { if (!S.jw.text.trim() || confirm('Leave without saving what you wrote?')) { var bk = S.jw.back || 'home'; S.jw = null; S.view = bk === 'jwrite' ? 'home' : bk; render(); window.scrollTo(0, 0); } }
+  else if (a === 'jopt') { var o2 = jopts(); o2.off = b.getAttribute('data-v') === 'off'; lsSet(K.jo, o2); render(); }
   else if (a === 'save') saveAfter(b.getAttribute('data-s') === '1');
   else if (a === 'logto') { S.logOpen = b.getAttribute('data-id'); S.logArmed = null; S.logDay = null; S.view = 'log'; render(); window.scrollTo(0, 0); }
   else if (a === 'calnav') { var cm = S.calM || ldate().slice(0, 7), cy = +cm.slice(0, 4), cmo = +cm.slice(5, 7) + (+b.getAttribute('data-d')); if (cmo < 1) { cmo = 12; cy--; } if (cmo > 12) { cmo = 1; cy++; } S.calM = cy + '-' + ('0' + cmo).slice(-2); S.logDay = null; render(); }
@@ -768,7 +936,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'discard') { if (confirm('Leave without saving this practice?')) { S.af = null; S.view = 'home'; render(); window.scrollTo(0, 0); } }
   else if (a === 'theme') { lsSet(K.theme, b.getAttribute('data-t')); document.documentElement.setAttribute('data-theme', b.getAttribute('data-t')); render(); }
   else if (a === 'export') exportLog();
-  else if (a === 'wipe') { if (confirm('Delete your practice log from this phone? This cannot be undone. Anything already sent to Vicky stays with her until you ask her to delete it.')) { setLog([]); toast('Log deleted'); render(); } }
+  else if (a === 'wipe') { if (confirm('Delete your practice log and journal from this phone? This cannot be undone. Anything already sent to Vicky stays with her until you ask her to delete it.')) { setLog([]); setJr([]); toast('Log and journal deleted'); render(); } }
   else if (a === 'forget') { if (confirm('Remove your student code from this phone? Your practice log stays.')) { S.id = { code: '', name: '', plan: 'Class', consent: '' }; lsSet(K.id, S.id); S.codeBad = false; render(); } }
   else if (a === 'addcode') { S.view = 'welcome'; S.welcomeErr = ''; render(); }
 });
@@ -776,7 +944,7 @@ document.addEventListener('click', function (e) {
 function saveAfter(send) {
   var a = S.af, guided = S.id && S.id.plan === 'Guided';
   var entry = {
-    id: rid(), date: ldate(), when: new Date().toISOString(), mins: a.mins, feel: a.feel, title: a.plan.title,
+    id: rid(), date: a.date || ldate(), when: new Date().toISOString(), mins: a.mins, feel: a.feel, title: a.plan.title, planKey: (a.plan.key && a.plan.key !== 'handoff') ? a.plan.key : '',
     done: a.items.filter(function (i) { return i.st === 'done'; }).map(function (i) { return String(i.id); }),
     skipped: a.items.filter(function (i) { return i.st !== 'done'; }).map(function (i) { return String(i.id); }),
     kind: a.plan.type === 'class' ? 'class' : 'own', mine: a.mine, note: (send && guided) ? a.note : '', talk: !!(send && a.talk), share: !!send, sent: false
@@ -786,7 +954,7 @@ function saveAfter(send) {
   else toast('Saved on this phone');
 }
 function exportLog() {
-  var blob = new Blob([JSON.stringify({ app: 'iyengar-victoria-student', v: 1, exported: new Date().toISOString(), log: getLog() }, null, 1)], { type: 'application/json' });
+  var blob = new Blob([JSON.stringify({ app: 'iyengar-victoria-student', v: 2, exported: new Date().toISOString(), log: getLog(), journal: getJr() }, null, 1)], { type: 'application/json' });
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-practice-log-' + ldate() + '.json'; document.body.appendChild(a); a.click(); a.remove();
   lsSet(K.bak, Date.now()); render();
 }
@@ -796,7 +964,11 @@ function importLog(file) {
     try {
       var d = JSON.parse(r.result), inc = (d && d.log) || [], cur = getLog(), seen = {}; cur.forEach(function (x) { seen[x.id] = 1; });
       var add = 0; inc.forEach(function (x) { if (x && x.id && x.date && !seen[x.id]) { x.share = false; x.sent = false; cur.push(x); add++; } });
-      cur.sort(function (a, b) { return a.when < b.when ? -1 : 1; }); setLog(cur); toast(add + ' practices restored'); render();
+      cur.sort(function (a, b) { return a.when < b.when ? -1 : 1; }); setLog(cur);
+      var ji = (d && Array.isArray(d.journal)) ? d.journal : [], jc = getJr(), jseen = {}, jadd = 0; jc.forEach(function (x) { jseen[x.id] = 1; });
+      ji.forEach(function (x) { if (x && x.id && x.date && typeof x.text === 'string' && x.text.trim() && !jseen[x.id]) { jc.push({ id: String(x.id), date: String(x.date), when: String(x.when || x.date), kind: ['thought', 'reading', 'free'].indexOf(x.kind) > -1 ? x.kind : 'free', prompt: String(x.prompt || '').slice(0, 300), ref: String(x.ref || ''), text: x.text.slice(0, 5000) }); jadd++; } });
+      if (jadd) setJr(jc);
+      toast(add + (add === 1 ? ' practice' : ' practices') + (jadd ? ' and ' + jadd + (jadd === 1 ? ' journal entry' : ' journal entries') : '') + ' restored'); render();
     } catch (e) { toast('That file could not be read'); }
   };
   r.readAsText(file);
@@ -838,7 +1010,7 @@ readHandoff();
 showPending();
 loadData();
 render();
-window.__app = { S: S, DATA: DATA, getLog: getLog };
+window.__app = { S: S, DATA: DATA, getLog: getLog, getJr: getJr };
 })();
 </script>
 </body>
