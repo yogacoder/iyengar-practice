@@ -123,7 +123,7 @@ h1{margin:6px 0 4px;font-family:Lora,Georgia,serif;font-weight:400;font-size:38p
 <script>
 var CFG = {
   backend: 'https://script.google.com/macros/s/AKfycbz--Ilg6KJ3cwdhBE9gWd3TM18lkuouNh03i_aEB00pVcqvofxkIovhpOZpyfrtI2PQ/exec',
-  version: '1.1'
+  version: '1.2'
 };
 var KEYNAME = 'ivt-key-v1';
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -198,7 +198,7 @@ function rowEl(r, ti){
   var n = h('div', 'c-name'); n.appendChild(h('span', 'name', r.name)); n.appendChild(h('span', 'code', r.code));
   if (r.focus) n.appendChild(h('span', 'focus', 'Focus: ' + r.focus));
   b.appendChild(n);
-  var p = h('div', 'c-plan'); p.appendChild(h('span', 'pill ' + (r.plan === 'Guided' ? 'guided' : 'class'), r.plan)); b.appendChild(p);
+  var p = h('div', 'c-plan'); p.appendChild(h('span', 'pill ' + (r.plan === 'Class' ? 'class' : 'guided'), r.plan)); b.appendChild(p);
   var dd = h('div', 'c-days');
   r.days.forEach(function (c, i) {
     var s = h('span', 'd'), k = c > 0 ? (i === ti ? 'todaydone' : 'done') : (i === ti ? 'today' : (i > ti && ti >= 0 && ti <= 6 ? 'future' : (ti === -1 ? 'future' : 'none')));
@@ -216,6 +216,39 @@ function rowEl(r, ti){
   return b;
 }
 
+var T_STAGES = ['Observing', 'Mirroring', 'Assisting with 1 or 2 poses', 'My classes'];
+var T_STEPS = ['Observing a class', 'Mirroring', 'Mentor demonstrating on me', 'Demonstrating myself', 'Instructing', 'Hands-on adjusting, directed and watched', 'Assisting with adjustments', 'Two pairs of hands', 'Setting up and demonstrating equipment', 'Teaching one or more \u0101sanas', 'Teaching entire classes under supervision', 'Teaching pr\u0101\u1e47\u0101y\u0101ma, observed', 'Talking through my mentor\u2019s lesson plans'];
+function hrsT(m){ return String(Math.round(m / 6) / 10).replace(/\.0$/, ''); }
+function mentorPanel(side, r){
+  var box = h('div', 'meta', 'Loading training log\u2026'); side.appendChild(box);
+  call({ action: 'trainee', key: key(), code: r.code }).then(function (t) {
+    if (selected !== r.code) return;
+    if (!t.ok) { box.textContent = 'Could not load the training log.'; return; }
+    box.remove();
+    var ss = t.sessions, by = {}, st = {}, all = 0;
+    T_STEPS.forEach(function (n) { by[n] = { n: 0, m: 0 }; }); T_STAGES.forEach(function (n) { st[n] = { n: 0, m: 0 }; });
+    ss.forEach(function (e) { if (by[e.step]) { by[e.step].n++; by[e.step].m += e.minutes; } if (st[e.stage]) { st[e.stage].n++; st[e.stage].m += e.minutes; } all += e.minutes; });
+    side.appendChild(h('div', 'lab', 'Training \u00b7 ' + ss.length + (ss.length === 1 ? ' session' : ' sessions') + ' \u00b7 about ' + hrsT(all) + ' h'));
+    T_STAGES.forEach(function (n) { var d = h('div', 'ent'); d.appendChild(h('div', 't', n)); d.appendChild(h('div', 'n', st[n].n + ' sessions \u00b7 about ' + hrsT(st[n].m) + ' h')); side.appendChild(d); });
+    side.appendChild(h('div', 'lab', 'Teaching steps'));
+    T_STEPS.forEach(function (n) { var d = h('div', 'ent'); d.appendChild(h('div', 'n', n + ': ' + by[n].n + ' \u00b7 ' + hrsT(by[n].m) + ' h')); side.appendChild(d); });
+    var flagged = ss.filter(function (e) { return e.flag; }), unfinished = ss.filter(function (e) { return !e.finished; });
+    side.appendChild(h('div', 'lab', 'Areas of concern'));
+    if (!flagged.length && !unfinished.length) side.appendChild(h('div', 'meta', 'Nothing flagged.'));
+    flagged.forEach(function (e) { var d = h('div', 'ent talk'); d.appendChild(h('div', 't', (e.flag === 'mentor' ? 'Mentor raised' : 'Flagged by trainee') + ' \u00b7 ' + fmtDate(e.date))); d.appendChild(h('div', 'n', e.step)); side.appendChild(d); });
+    if (unfinished.length) side.appendChild(h('div', 'meta', unfinished.length + ' without a reflection yet.'));
+    side.appendChild(h('div', 'lab', 'Recent sessions'));
+    ss.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 10).forEach(function (e) {
+      var d = h('div', 'ent'); d.appendChild(h('div', 't', fmtDate(e.date) + ' \u00b7 ' + e.minutes + ' min \u00b7 ' + e.stage));
+      d.appendChild(h('div', 'n', e.step + (e.cls ? ' \u00b7 ' + e.cls : '')));
+      if (e.poses) d.appendChild(h('div', 'meta', 'Poses: ' + e.poses));
+      if (e.reflection) d.appendChild(h('div', 'meta', 'Reflection: ' + e.reflection));
+      if (e.debrief) d.appendChild(h('div', 'meta', 'Debrief: ' + e.debrief));
+      if (e.feedback) d.appendChild(h('div', 'meta', 'Feedback: ' + e.feedback));
+      side.appendChild(d);
+    });
+  }).catch(function () { box.textContent = 'Could not reach the backend.'; });
+}
 function openStudent(r){
   var side = $('side'); side.textContent = '';
   side.appendChild(h('div', 'lab', 'Selected'));
@@ -246,6 +279,7 @@ function openStudent(r){
     side.appendChild(tr);
     var ax = h('div', 'axis'); ax.appendChild(h('span', '', '8 weeks ago')); ax.appendChild(h('span', '', 'This week')); side.appendChild(ax);
     side.appendChild(h('div', 'meta', 'Bar height is practices in the week. The number above is the average feel.'));
+    if (r.plan === 'Trainee') mentorPanel(side, r);
   }).catch(function () { box.textContent = 'Could not reach the backend.'; });
 }
 
