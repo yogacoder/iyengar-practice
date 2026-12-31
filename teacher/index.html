@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Teacher view · Iyengar Victoria</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F4EE;--card:#EFECE6;--ink:#1C1C1A;--mid:#4A4845;--light:#888480;--rule:#DDD9D2;--navy:#1B2B4B;--navy2:#131F38;--yellow:#F2E030;--green-bg:#DCE8D9;--green-ink:#27502F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Roboto,system-ui,sans-serif;font-size:15px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1232px;margin:0 auto;padding:0 24px}
+.hero{background:var(--navy);color:#fff;padding:36px 0 28px}
+.hero .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+.eyebrow{font-size:11px;letter-spacing:.14em;color:rgba(255,255,255,.75);text-transform:uppercase}
+h1{margin:6px 0 4px;font-family:Lora,Georgia,serif;font-weight:400;font-size:38px;line-height:46px}
+.sub{font-size:14px;font-weight:300;color:rgba(255,255,255,.8)}
+.btn{height:44px;padding:0 20px;border-radius:7px;font-size:14px;font-weight:500;border:.5px solid rgba(255,255,255,.4);background:transparent;color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.solid{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.yellow{background:var(--yellow);border-color:var(--yellow);color:var(--navy)}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.tile{background:var(--card);border-radius:10px;padding:16px 18px}
+.tile .k{font-size:10px;font-weight:500;letter-spacing:.14em;color:var(--mid);text-transform:uppercase}
+.tile .v{font-family:Lora,Georgia,serif;font-size:32px;line-height:40px}
+.layout{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;margin-top:32px;padding-bottom:40px}
+.list{flex:999 1 640px;min-width:0;overflow-x:auto;background:#fff;border:.5px solid var(--rule);border-radius:10px}
+.inner{min-width:900px}
+.row{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:.5px solid var(--rule);width:100%;text-align:left;background:#fff;border-left:0;border-right:0;border-top:0;color:inherit;font-size:inherit}
+.row.head,.row.head .c-note{font-size:10px;text-transform:uppercase;color:var(--mid)}
+.row.head{font-weight:500;letter-spacing:.14em;color:var(--mid);padding:12px 16px;cursor:default}
+.row.attn{border-left:3px solid var(--yellow);padding-left:13px;background:#FBF9F3;padding-top:20px;padding-bottom:20px}
+.row.sel{outline:2px solid var(--navy);outline-offset:-2px}
+.row:last-child{border-bottom:0}
+.c-name{width:150px}.c-plan{width:72px}.c-days{width:232px;display:flex;gap:6px}.c-done{width:48px}.c-feel{width:44px}.c-flag{width:170px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.c-note{flex:1;min-width:140px;font-size:13px;color:var(--mid)}
+.name{font-weight:500;display:block}.code{font-size:12px;color:var(--mid)}.focus{font-size:12px;color:var(--navy);display:block}
+.pill{font-size:12px;line-height:16px;font-weight:500;border-radius:20px;padding:4px 10px;white-space:nowrap}
+.pill.y{background:var(--yellow);color:var(--navy)}
+.pill.g{background:var(--green-bg);color:var(--green-ink)}
+.pill.guided{background:var(--navy);color:#fff}
+.pill.class{border:1px solid var(--navy);color:var(--navy);padding:3px 10px}
+.d{width:28px;display:flex;justify-content:center}
+.dot{width:18px;height:18px;border-radius:9px;display:block}
+.dot.done{background:var(--navy)}.dot.none{background:var(--card);border:.5px solid var(--rule)}
+.dot.today{background:#fff;border:2px solid var(--navy)}.dot.future{border:.5px dashed var(--rule)}
+.dot.todaydone{background:var(--navy);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--navy)}
+.legend{display:flex;gap:18px;font-size:12px;color:var(--mid);margin-top:14px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}.legend .dot{width:14px;height:14px;border-radius:7px}
+.section{font-size:10px;font-weight:500;letter-spacing:.14em;color:var(--mid);padding:14px 16px 8px;text-transform:uppercase;background:#fff}
+.side{flex:1 1 300px;min-width:280px;background:var(--card);border-radius:10px;padding:22px 20px;display:flex;flex-direction:column;gap:16px}
+.side h2{margin:2px 0 0;font-family:Lora,Georgia,serif;font-weight:500;font-size:24px;line-height:30px}
+.meta{font-size:13px;color:var(--mid)}
+.ent{background:#fff;border-radius:7px;padding:10px 14px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.ent.talk{border-left:3px solid var(--yellow)}
+.ent .t{font-weight:500;font-size:12px}.ent .n{font-size:14px}
+.trend{display:flex;gap:6px;align-items:flex-end;height:96px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%}
+.bar i{display:block;width:100%;background:var(--navy);border-radius:3px 3px 0 0;min-height:2px}
+.bar i.zero{background:var(--rule)}
+.bar b{font-weight:400;font-size:11px;color:var(--mid)}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--light)}
+.gate{max-width:420px;margin:64px auto;padding:0 24px}
+.gate .box{background:var(--card);border-radius:10px;padding:28px 24px;display:flex;flex-direction:column;gap:14px}
+.gate h2{margin:0;font-family:Lora,Georgia,serif;font-weight:500;font-size:24px}
+.gate input{height:46px;border:.5px solid var(--rule);border-radius:7px;padding:0 14px;font-size:16px;background:#fff}
+.msg{font-size:13px;color:var(--mid)}.msg.bad{color:#C0392B}
+.lab{font-size:10px;font-weight:500;letter-spacing:.14em;color:var(--mid);text-transform:uppercase}
+.foot{border-top:.5px solid var(--rule);padding:16px 0 44px;font-size:12px;color:var(--mid)}
+.empty{padding:28px 16px;color:var(--mid)}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:30px;line-height:38px}}
+@media print{.btns,.gate{display:none}}
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate">
+  <form class="box" id="gateform" autocomplete="on">
+    <div class="lab">Iyengar Victoria · teacher view</div>
+    <h2>Enter your teacher key</h2>
+    <input type="text" name="username" value="teacher" autocomplete="username" hidden>
+    <input id="key" type="password" name="password" autocomplete="current-password" placeholder="Teacher key" required>
+    <button class="btn solid" type="submit">Open</button>
+    <div id="gatemsg" class="msg" role="status">The key stays in this tab only and is forgotten when you close it.</div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <div class="hero"><div class="wrap">
+    <div>
+      <div class="eyebrow">Iyengar Victoria · teacher view</div>
+      <h1 id="title">Week of</h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="prev">Previous week</button>
+      <button class="btn" id="next">Next week</button>
+      <button class="btn" id="lock">Lock</button>
+    </div>
+  </div></div>
+
+  <div class="wrap">
+    <div class="tiles" id="tiles"></div>
+    <div class="layout">
+      <div style="flex:999 1 640px;min-width:0">
+        <div class="list"><div class="inner" id="list"></div></div>
+        <div class="legend">
+          <span><i class="dot done"></i>Practised</span>
+          <span><i class="dot none"></i>No practice</span>
+          <span><i class="dot today"></i>Today</span>
+          <span><b class="pill y" style="padding:1px 8px;font-weight:500">Needs a look</b></span>
+          <span><b class="pill g" style="padding:1px 8px;font-weight:500">Going well</b></span>
+        </div>
+      </div>
+      <aside class="side" id="side"><div class="meta">Choose a student to see their last two weeks and the eight-week trend.</div></aside>
+    </div>
+    <div class="foot" id="foot"></div>
+  </div>
+</div>
+
+<script>
+var CFG = {
+  backend: 'https://script.google.com/macros/s/AKfycbz--Ilg6KJ3cwdhBE9gWd3TM18lkuouNh03i_aEB00pVcqvofxkIovhpOZpyfrtI2PQ/exec',
+  version: '1.1'
+};
+var KEYNAME = 'ivt-key-v1';
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DAYN = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+var weekStart = '';   // '' = this week
+var data = null, selected = '';
+
+function $(id){ return document.getElementById(id); }
+function h(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
+function key(){ try { return sessionStorage.getItem(KEYNAME) || ''; } catch (e) { return window.__k || ''; } }
+function setKey(k){ try { if (k) sessionStorage.setItem(KEYNAME, k); else sessionStorage.removeItem(KEYNAME); } catch (e) { window.__k = k; } }
+
+function call(body){
+  return fetch(CFG.backend, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); });
+}
+
+function fmtDate(iso){ var p = iso.split('-'); return +p[2] + ' ' + MONTHS[+p[1] - 1]; }
+function dayName(iso){ var d = new Date(iso + 'T12:00:00Z'); return DAYN[(d.getUTCDay() + 6) % 7]; }
+function addDays(iso, n){ var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+
+function load(){
+  var req = { action: 'week', key: key() };
+  if (weekStart) req.weekStart = weekStart;
+  $('prev').disabled = $('next').disabled = true;
+  return call(req).then(function (r) {
+    if (!r.ok) { fail(r.error); return; }
+    data = r; weekStart = r.weekStart;
+    $('gate').hidden = true; $('app').hidden = false;
+    draw();
+    $('prev').disabled = false; $('next').disabled = r.todayIndex >= 0 && r.todayIndex <= 6;
+  }).catch(function () {
+    gatemsg('I could not reach the backend. Check the connection and try again.', true);
+    $('prev').disabled = $('next').disabled = false;
+  });
+}
+
+function fail(err){
+  setKey(''); $('app').hidden = true; $('gate').hidden = false;
+  gatemsg(err === 'auth' ? 'That key was not accepted, or too many wrong tries were made. Wait 15 minutes if it keeps failing.' : 'Something went wrong. Try again.', true);
+}
+function gatemsg(t, bad){ var m = $('gatemsg'); m.textContent = t; m.className = 'msg' + (bad ? ' bad' : ''); }
+
+function draw(){
+  $('title').textContent = 'Week of ' + fmtDate(data.weekStart);
+  var ti = data.todayIndex;
+  $('sub').textContent = ti >= 0 && ti <= 6 ? 'It is ' + DAYN[ti] + (ti < 6 ? '. ' + DAYN[ti + 1] + (ti < 5 ? ' to Sunday are still to come.' : ' is still to come.') : '.') : (ti === 7 ? 'This week is finished.' : 'This week has not started.');
+  var t = data.totals, tiles = $('tiles'); tiles.textContent = '';
+  [['Practised this week', t.practised + ' of ' + t.students], ['Practices logged', t.sessions], ['Need a look', t.attention], ['Asked to talk', t.talk]].forEach(function (x) {
+    var d = h('div', 'tile'); d.appendChild(h('div', 'k', x[0])); d.appendChild(h('div', 'v', String(x[1]))); tiles.appendChild(d);
+  });
+  var list = $('list'); list.textContent = '';
+  var head = h('div', 'row head');
+  [['c-name','Student'],['c-plan','Plan'],['c-days',''],['c-done','Done'],['c-feel','Feel'],['c-flag','Flag'],['c-note','Last note']].forEach(function (c) {
+    var d = h('div', c[0]);
+    if (c[0] === 'c-days') DAYN.forEach(function (n, i) { var s = h('span', 'd', n[0]); if (i === ti) s.style.color = '#1B2B4B'; d.appendChild(s); }); else d.textContent = c[1];
+    head.appendChild(d);
+  });
+  list.appendChild(head);
+  if (!data.rows.length) list.appendChild(h('div', 'empty', 'No active students yet. Add one from the sheet menu.'));
+  var needs = data.rows.filter(function (r) { return r.attention; });
+  var rest = data.rows.filter(function (r) { return !r.attention; });
+  if (needs.length) { list.appendChild(h('div', 'section', 'Needs a look · ' + needs.length)); needs.forEach(function (r) { list.appendChild(rowEl(r, ti)); }); }
+  if (rest.length) { list.appendChild(h('div', 'section', (needs.length ? 'Everyone else' : 'All students') + ' · ' + rest.length)); rest.forEach(function (r) { list.appendChild(rowEl(r, ti)); }); }
+  $('foot').textContent = 'Needs a look: asked to talk, ' + 21 + ' days without practice, or a low feel two sessions running. Going well: practice on two different days in the week, or a question in a note. A student who taps \u201cI did this in class\u201d counts as a practice. Entries arrive from each student\u2019s phone into a Google Sheet that only I can open. Page v' + CFG.version + '.';
+  if (selected) { var s = data.rows.filter(function (r) { return r.code === selected; })[0]; if (s) openStudent(s); }
+}
+
+function rowEl(r, ti){
+  var b = h('button', 'row' + (r.attention ? ' attn' : '') + (r.code === selected ? ' sel' : ''));
+  b.type = 'button';
+  var n = h('div', 'c-name'); n.appendChild(h('span', 'name', r.name)); n.appendChild(h('span', 'code', r.code));
+  if (r.focus) n.appendChild(h('span', 'focus', 'Focus: ' + r.focus));
+  b.appendChild(n);
+  var p = h('div', 'c-plan'); p.appendChild(h('span', 'pill ' + (r.plan === 'Guided' ? 'guided' : 'class'), r.plan)); b.appendChild(p);
+  var dd = h('div', 'c-days');
+  r.days.forEach(function (c, i) {
+    var s = h('span', 'd'), k = c > 0 ? (i === ti ? 'todaydone' : 'done') : (i === ti ? 'today' : (i > ti && ti >= 0 && ti <= 6 ? 'future' : (ti === -1 ? 'future' : 'none')));
+    s.appendChild(h('i', 'dot ' + k)); dd.appendChild(s);
+  });
+  b.appendChild(dd);
+  b.appendChild(h('div', 'c-done', String(r.sessions)));
+  b.appendChild(h('div', 'c-feel', r.avgFeel === null ? '\u2013' : String(r.avgFeel)));
+  var f = h('div', 'c-flag');
+  r.reasons.forEach(function (x) { f.appendChild(h('span', 'pill y', x)); });
+  (r.greens || []).forEach(function (x) { f.appendChild(h('span', 'pill g', x)); });
+  b.appendChild(f);
+  b.appendChild(h('div', 'c-note', r.lastNote || (r.lastDate ? 'Last practised ' + fmtDate(r.lastDate) + '.' : 'No practice yet.')));
+  b.addEventListener('click', function () { selected = r.code; draw(); });
+  return b;
+}
+
+function openStudent(r){
+  var side = $('side'); side.textContent = '';
+  side.appendChild(h('div', 'lab', 'Selected'));
+  side.appendChild(h('h2', '', r.name));
+  side.appendChild(h('div', 'meta', r.code + ' \u00b7 ' + r.plan + ' \u00b7 ' + r.sessions + (r.sessions === 1 ? ' practice' : ' practices') + ' this week' + (r.focus ? ' \u00b7 Focus: ' + r.focus : '')));
+  var box = h('div', 'meta', 'Loading\u2026'); side.appendChild(box);
+  call({ action: 'student', key: key(), code: r.code }).then(function (s) {
+    if (selected !== r.code) return;
+    if (!s.ok) { box.textContent = s.error === 'auth' ? 'The key was not accepted.' : 'Could not load this student.'; return; }
+    box.remove();
+    side.appendChild(h('div', 'lab', 'Last two weeks'));
+    if (!s.entries.length) side.appendChild(h('div', 'meta', 'No practices in the last two weeks.'));
+    s.entries.slice().reverse().forEach(function (e) {
+      var d = h('div', 'ent' + (e.talk ? ' talk' : ''));
+      d.appendChild(h('div', 't', dayName(e.date) + ' ' + fmtDate(e.date) + ' \u00b7 ' + (e.attended ? 'did the class practice' : e.minutes + ' min \u00b7 felt ' + e.feel) + (e.talk ? ' \u00b7 asked to talk' : '')));
+      if (e.note) d.appendChild(h('div', 'n', e.note));
+      side.appendChild(d);
+    });
+    side.appendChild(h('div', 'lab', 'Eight weeks' + (s.focus ? ' \u00b7 ' + s.focus : '')));
+    var mx = Math.max.apply(null, s.trend.map(function (w) { return w.sessions; }).concat([1]));
+    var tr = h('div', 'trend');
+    s.trend.forEach(function (w) {
+      var c = h('div', 'bar'); c.title = w.sessions + ' practices' + (w.avgFeel ? ', average feel ' + w.avgFeel : '');
+      c.appendChild(h('b', '', w.avgFeel ? String(w.avgFeel) : ''));
+      var bar = h('i', w.sessions ? '' : 'zero'); bar.style.height = Math.max(2, Math.round(w.sessions / mx * 62)) + 'px'; c.appendChild(bar);
+      tr.appendChild(c);
+    });
+    side.appendChild(tr);
+    var ax = h('div', 'axis'); ax.appendChild(h('span', '', '8 weeks ago')); ax.appendChild(h('span', '', 'This week')); side.appendChild(ax);
+    side.appendChild(h('div', 'meta', 'Bar height is practices in the week. The number above is the average feel.'));
+  }).catch(function () { box.textContent = 'Could not reach the backend.'; });
+}
+
+$('gateform').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var k = $('key').value.trim(); if (!k) return;
+  setKey(k); gatemsg('Checking\u2026'); load();
+});
+$('prev').addEventListener('click', function () { weekStart = addDays(weekStart, -7); load(); });
+$('next').addEventListener('click', function () { weekStart = addDays(weekStart, 7); load(); });
+$('lock').addEventListener('click', function () { setKey(''); data = null; selected = ''; weekStart = ''; $('key').value = ''; $('app').hidden = true; $('gate').hidden = false; gatemsg('Locked. The key has been forgotten.'); });
+if (key()) load();
+</script>
+</body>
+</html>
