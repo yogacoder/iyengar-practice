@@ -17,6 +17,9 @@
 <style>
 :root{--bg:#F7F4EE;--card:#EFECE6;--ink:#1C1C1A;--mid:#4A4845;--rule:#DDD9D2;--navy:#1B2B4B;--onnavy:#FFFFFF;--onnavy2:rgba(255,255,255,.78);--btn:#F2E030;--onbtn:#1B2B4B;--sel:#1B2B4B;--onsel:#FFFFFF;--field:#FFFFFF;--tile:#F7F3E8;--cls:#DCE3EE}
 [data-theme=warm]{--bg:#1E1C19;--card:#2A2723;--ink:#E9E2D2;--mid:#A8A196;--rule:#3A362F;--navy:#2A2723;--onnavy:#E9E2D2;--onnavy2:#A8A196;--btn:#D8C95A;--onbtn:#1E1C19;--sel:#D8C95A;--onsel:#1E1C19;--field:#24211D;--tile:#F7F3E8;--cls:#323849}
+[data-theme=navy]{--bg:#0F1830;--card:#18274A;--ink:#F7F4EE;--mid:#B9C2D6;--rule:#26355A;--navy:#18274A;--onnavy:#F7F4EE;--onnavy2:#B9C2D6;--btn:#F2E030;--onbtn:#0F1830;--sel:#F2E030;--onsel:#0F1830;--field:#0F1830;--tile:#F7F3E8;--cls:#1F3160}
+[data-theme=black]{--bg:#000;--card:#141414;--ink:#E8E4DA;--mid:#9A968E;--rule:#2A2A2A;--navy:#141414;--onnavy:#E8E4DA;--onnavy2:#9A968E;--btn:#F2E030;--onbtn:#000;--sel:#F2E030;--onsel:#000;--field:#0A0A0A;--tile:#F7F3E8;--cls:#1A1F2B}
+[data-theme=warm],[data-theme=navy],[data-theme=black]{color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Roboto,system-ui,sans-serif;font-weight:300;font-size:14px;line-height:23px}
@@ -47,7 +50,7 @@ a{color:inherit}
 .btn{min-height:46px;padding:0 20px;border-radius:7px;border:none;background:var(--btn);color:var(--onbtn);font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
 .btn.ghost{background:transparent;border:.5px solid var(--rule);color:var(--mid)}
 .hero .btn.ghost{border-color:rgba(255,255,255,.4);color:var(--onnavy)}
-[data-theme=warm] .hero .btn.ghost{border-color:var(--rule)}
+[data-theme=warm] .hero .btn.ghost,[data-theme=navy] .hero .btn.ghost,[data-theme=black] .hero .btn.ghost{border-color:var(--rule)}
 .btn:disabled{opacity:.45;cursor:default}
 .seg{display:flex;background:var(--card);border-radius:10px;padding:4px;gap:4px}
 .seg button{flex:1;min-height:44px;border:none;border-radius:7px;background:transparent;color:var(--mid);font-size:14px;font-weight:500;cursor:pointer}
@@ -82,7 +85,7 @@ button.pill{min-height:36px;cursor:pointer}
 .nav button.on{color:var(--ink);font-weight:500}
 .nav svg{stroke:currentColor}
 label.f{display:block;font-size:10px;letter-spacing:.14em;font-weight:500;color:var(--mid);text-transform:uppercase;margin:0 0 6px}
-input[type=text],textarea{width:100%;font-size:16px;color:var(--ink);background:var(--field);border:.5px solid var(--rule);border-radius:7px;padding:11px 12px;min-height:46px}
+input[type=text],input[type=date],textarea{width:100%;font-size:16px;color:var(--ink);background:var(--field);border:.5px solid var(--rule);border-radius:7px;padding:11px 12px;min-height:46px}
 textarea{min-height:84px;resize:none;line-height:22px}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--sel)}
 .chk{display:flex;align-items:flex-start;gap:12px;font-size:14px;color:var(--ink);font-weight:400}
@@ -93,6 +96,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--sel)}
 div.thumb{display:flex;align-items:center;justify-content:center;font-family:Lora,Georgia,serif;font-size:20px;color:#888480;box-shadow:inset 0 0 0 1px #E6E0D2}
 .full{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:20;padding-bottom:40px}
 .full>div{max-width:560px;margin:0 auto}
+.full.nopad{padding-bottom:0}
 .bar{height:4px;background:var(--rule);border-radius:2px;margin:0 24px}
 .bar i{display:block;height:4px;background:var(--sel);border-radius:2px}
 .timer{font-family:Lora,Georgia,serif;font-size:56px;line-height:64px;text-align:center;color:var(--ink)}
@@ -117,6 +121,18 @@ div.thumb{display:flex;align-items:center;justify-content:center;font-family:Lor
 .thumb.lg{width:76px;height:76px}
 .prow{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:.5px solid var(--rule);cursor:pointer;min-height:44px}
 .prow .tx{flex:1;min-width:0}
+.pstep{min-height:100%;display:flex;flex-direction:column}
+.pstep>.sec{flex:1}
+.pstep h1{font-size:26px;line-height:32px}
+.pstep img.pic,.pstep .tile{width:auto;max-width:100%;max-height:26vh;height:26vh;aspect-ratio:1/1;margin:0 auto;display:block}
+.pstep .timer{font-size:44px;line-height:52px}
+.pbar{position:sticky;bottom:0;background:var(--bg);border-top:.5px solid var(--rule);padding:10px 24px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.drw{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:transparent;border:none;border-top:.5px solid var(--rule);color:var(--ink);font-size:15px;font-weight:500;cursor:pointer;text-align:left;padding:0}
+.drws{display:flex;flex-direction:column}.drb{padding:6px 0 14px;display:flex;flex-direction:column;gap:8px}
+.nextup{font-size:13px;line-height:20px;color:var(--mid);font-weight:400}.nextup b{color:var(--ink);font-weight:500}
+.optp{margin:0 24px 8px;background:var(--card);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.sw{min-height:44px;min-width:72px;border-radius:22px;border:1px solid var(--sel);background:transparent;color:var(--ink);font-size:14px;font-weight:500;cursor:pointer}
+.sw[aria-checked=true]{background:var(--sel);color:var(--onsel)}
 .prow .num{font-size:11px;letter-spacing:.14em;color:var(--mid);font-weight:500}
 .prow .nm{font-family:Lora,Georgia,serif;font-size:19px;line-height:26px;color:var(--ink)}
 .prow .dt{font-size:13px;color:var(--mid);font-weight:400;margin:2px 0 6px}
@@ -145,7 +161,7 @@ var CFG = {
   email: 'iyengarnorwich@proton.me',
   phoneShow: '07888 655342',
   whatsapp: '447888655342',
-  version: '1.5'
+  version: '1.6'
 };
 
 /* ---------- Poses (built in, so the app opens before the sheet loads) ---------- */
@@ -218,7 +234,7 @@ function table(rows) { // array of objects keyed by lower-case header
 
 /* ---------- State ---------- */
 var HANDOFF = 'iv-handoff-v1';
-var K = { id: 'ivs-id-v1', log: 'ivs-log-v1', kit: 'ivs-kit-v1', theme: 'ivs-theme-v1', cues: 'ivs-cues-v1', pmode: 'ivs-pmode-v1', cache: 'ivs-cache-v1', bak: 'ivs-backup-v1', jr: 'ivs-journal-v1', jo: 'ivs-jopts-v1' };
+var K = { id: 'ivs-id-v1', log: 'ivs-log-v1', kit: 'ivs-kit-v1', theme: 'ivs-theme-v1', cues: 'ivs-cues-v1', pmode: 'ivs-pmode-v1', cache: 'ivs-cache-v1', bak: 'ivs-backup-v1', jr: 'ivs-journal-v1', jo: 'ivs-jopts-v1', wake: 'ivs-wake-v1', tr: 'ivs-train-v1' };
 var DATA = { plans: [], reading: [], kit: [], eng: {}, imgfile: {}, loaded: false, demo: false, cached: false };
 var S = {
   view: 'home',
@@ -243,6 +259,9 @@ var Backend = {
       .then(function (t) { try { return JSON.parse(t); } catch (e) { throw new Error('bad reply'); } });
   },
   hello: function (code) { return this.call_({ action: 'hello', code: code }); },
+  trainEntry: function (code, e) {
+    return this.call_({ action: 'train', code: code, entryId: e.id, date: e.date, stage: stageLabel(e.stage), step: stepLabel(e.step), minutes: e.mins, cls: e.cls, teacher: e.teacher, poses: (e.poses || []).map(pname).join('; '), reflect: e.reflect, debrief: e.debrief, feedback: e.feedback, flag: e.flag, finished: !!e.reflect });
+  },
   logEntry: function (code, e) {
     return this.call_({ action: 'log', code: code, entryId: e.id, date: e.date, minutes: e.mins, feel: e.attended ? undefined : e.feel, attended: e.attended ? true : undefined, talk: !!e.talk,
       done: e.done, skipped: e.skipped, practice: e.title, note: e.note });
@@ -273,6 +292,7 @@ function flush() {
   });
   return chain.then(function () { flushing = false; if (sentAny || S.codeBad) render(); }, function () { flushing = false; });
 }
+var _flush = flush; flush = function () { return _flush().then(flushTrain); };
 window.addEventListener('online', flush);
 
 function isLoading() { return !DATA.loaded && !DATA.cached && !DATA.demo; }
@@ -464,6 +484,7 @@ function vHome() {
   }).join('') + '</div>';
   var plan = homePlan(), out = (DATA.demo ? '<div class="demo">Demo data: this is a preview</div>' : '');
   out += header('Iyengar Victoria · Home practice', name ? hello + ', ' + name : hello, longDate(ldate()));
+  out += nudgeBanner();
   out += '<div class="sec" style="padding-top:14px">' + strip_ + '<div style="color:var(--mid)">' +
     (total ? total + (total === 1 ? ' practice' : ' practices') + ' this week.' : 'No practice logged yet this week.') + '</div></div>';
   var log = getLog();
@@ -564,9 +585,10 @@ function canSendLater(e) {
 function vLog() {
   var log = logSorted();
   var mo = ldate().slice(0, 7), m = log.filter(function (e) { return e.date.slice(0, 7) === mo; }), mins = m.reduce(function (a, e) { return a + (+e.mins || 0); }, 0);
-  var jt = S.logTab === 'journal';
-  var out = header('Iyengar Victoria · Log', jt ? 'Journal' : 'Practice log', jt ? 'Your own words. Kept on this phone.' : 'Kept on this phone. Send me the ones you choose.');
-  out += '<div class="sec" style="padding-top:14px"><div class="seg" role="group" aria-label="Log view"><button data-act="logtab" data-t="practice" class="' + (jt ? '' : 'on') + '" aria-pressed="' + !jt + '">Practice</button><button data-act="logtab" data-t="journal" class="' + (jt ? 'on' : '') + '" aria-pressed="' + jt + '">Journal</button></div></div>';
+  var tr_ = isTrainee(), tt = tr_ && S.logTab === 'training', jt = S.logTab === 'journal';
+  var out = header('Iyengar Victoria · Log', tt ? 'Training' : jt ? 'Journal' : 'Practice log', tt ? 'Your teacher training record. Kept on this phone, and sent to your mentor\u2019s log.' : jt ? 'Your own words. Kept on this phone.' : 'Kept on this phone. Send me the ones you choose.');
+  out += '<div class="sec" style="padding-top:14px"><div class="seg" role="group" aria-label="Log view"><button data-act="logtab" data-t="practice" class="' + (jt || tt ? '' : 'on') + '" aria-pressed="' + !(jt || tt) + '">Practice</button><button data-act="logtab" data-t="journal" class="' + (jt ? 'on' : '') + '" aria-pressed="' + jt + '">Journal</button>' + (tr_ ? '<button data-act="logtab" data-t="training" class="' + (tt ? 'on' : '') + '" aria-pressed="' + tt + '">Training</button>' : '') + '</div></div>';
+  if (tt) return out + '<div class="sec" style="padding-top:14px">' + vTraining() + '</div><div style="height:36px"></div>' + nav();
   if (jt) return out + vJournalBody() + '<div style="height:36px"></div>' + nav();
   out += '<div class="sec" style="padding-top:14px"><div class="row"><div class="card"><div class="big">' + m.length + '</div><div class="small">' + (m.length === 1 ? 'practice' : 'practices') + ' this month</div></div><div class="card"><div class="big">' + mins + '</div><div class="small">minutes this month</div></div><div class="card"><div class="big">' + log.length + '</div><div class="small">in total</div></div></div>';
   if (log.length) out += calendar(log);
@@ -613,7 +635,7 @@ function vSettings() {
   var out = '<div class="top"><div><div class="eyebrow">Iyengar Victoria</div><h1>Settings</h1></div><button class="btn ghost" data-act="go" data-v="home">Close</button></div><div class="sec" style="padding-top:14px">';
   out += '<div class="eyebrow">You</div><div class="list"><div class="li"><div class="t"><div class="n">' + (id && id.code ? esc(id.name || 'Student') + ' · ' + esc(id.plan || 'Class') : 'No student code') + '</div><div class="s">' + (id && id.code ? 'Code ' + esc(id.code.slice(0, 3)) + '••••' + esc(id.code.slice(-2)) + '. Practice you send goes to Vicky.' : 'Everything stays on this phone. Nothing is sent.') + '</div></div>' +
     (id && id.code ? '<button class="pill" data-act="forget">Remove code</button>' : '<button class="pill" data-act="addcode">Add a code</button>') + '</div></div>';
-  out += '<div class="eyebrow" style="margin-top:14px">Look</div><div class="chips"><button class="chip' + (th === 'light' ? ' on' : '') + '" data-act="theme" data-t="light">Light</button><button class="chip' + (th === 'warm' ? ' on' : '') + '" data-act="theme" data-t="warm">Warm</button></div>';
+  out += '<div class="eyebrow" style="margin-top:14px">Look</div>' + lookChips(th);
   out += '<div class="eyebrow" style="margin-top:14px">Practising</div><div class="chips" style="margin-bottom:10px"><button class="chip' + (lsGet(K.pmode, 'step') !== 'list' ? ' on' : '') + '" data-act="pmode" data-m="step">One at a time</button><button class="chip' + (lsGet(K.pmode, 'step') === 'list' ? ' on' : '') + '" data-act="pmode" data-m="list">List</button></div><div class="chips"><button class="chip' + (lsGet(K.cues, true) ? ' on' : '') + '" data-act="cues" aria-pressed="' + (lsGet(K.cues, true) ? 'true' : 'false') + '">Posture prompts: ' + (lsGet(K.cues, true) ? 'on' : 'off') + '</button></div>';
   out += '<div class="eyebrow" style="margin-top:14px">Thought for the week</div><div class="chips"><button class="chip' + (!jopts().off ? ' on' : '') + '" data-act="jopt" data-v="on" aria-pressed="' + !jopts().off + '">Show on Home</button><button class="chip' + (jopts().off ? ' on' : '') + '" data-act="jopt" data-v="off" aria-pressed="' + !!jopts().off + '">Hide</button></div>';
   out += '<div class="eyebrow" style="margin-top:14px">Your practice log</div><div class="card"><p>' + log.length + ' ' + (log.length === 1 ? 'practice' : 'practices') + ' saved on this phone' + (getJr().length ? ', and ' + getJr().length + (getJr().length === 1 ? ' journal entry' : ' journal entries') : '') + '. ' + (bak ? 'Last backup: ' + longDate(ldate(new Date(bak))) + '.' : 'Not backed up yet.') + '</p><div class="row"><button class="btn" data-act="export">Save a backup</button><label class="btn ghost" style="cursor:pointer">Restore<input type="file" id="imp" accept=".json,application/json" style="display:none"></label></div>' +
@@ -708,13 +730,15 @@ function thoughtCard() {
 }
 
 /* ---------- Practise ---------- */
-var tickId = null, wake = null;
+var tickId = null, wake = null, wantWake = lsGet(K.wake, true);
 function beginPractice(key) {
   var plan = DATA.plans.filter(function (p) { return p.key === key; })[0]; if (!plan) return;
   startRun(plan);
 }
 function startRun(plan) { S.pr = { plan: plan, i: 0, res: {}, t0: Date.now(), T: null, mode: lsGet(K.pmode, 'step') === 'list' ? 'list' : 'step' }; S.view = 'practise'; makeTimer(); render(); lock(); }
-function lock() { try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }, function () {}); } catch (e) {} }
+function canWake() { return !!(navigator.wakeLock && navigator.wakeLock.request); }
+function lock() { if (!wantWake) return; try { if (canWake() && !wake) navigator.wakeLock.request('screen').then(function (w) { wake = w; try { w.addEventListener('release', function () { wake = null; }); } catch (e) {} }, function () {}); } catch (e) {} }
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.pr) lock(); });
 function unlock() { try { if (wake) wake.release(); } catch (e) {} wake = null; }
 function makeTimer() {
   var x = S.pr.plan.poses[S.pr.i], h = holdInfo(x.hold);
@@ -727,8 +751,19 @@ function tick() {
   if (T.left <= 0) { T.running = false; T.finished = true; try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {} clearInterval(tickId); tickId = null; render(); }
 }
 function fmt(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+var LOOKS = [['light', 'Light'], ['warm', 'Warm'], ['navy', 'Navy'], ['black', 'Black']];
+function lookChips(th) {
+  return '<div class="chips">' + LOOKS.map(function (l) { return '<button class="chip' + (th === l[0] ? ' on' : '') + '" data-act="theme" data-t="' + l[0] + '" aria-pressed="' + (th === l[0]) + '">' + l[1] + '</button>'; }).join('') + '</div>';
+}
 function modeSwitch(cur) {
-  return '<div class="chips" style="padding:0 24px 12px"><button class="chip' + (cur === 'step' ? ' on' : '') + '" data-act="pmode" data-m="step" aria-pressed="' + (cur === 'step') + '">One at a time</button><button class="chip' + (cur === 'list' ? ' on' : '') + '" data-act="pmode" data-m="list" aria-pressed="' + (cur === 'list') + '">List</button></div>';
+  var pr = S.pr, th = lsGet(K.theme, 'light');
+  var head = '<div style="padding:0 24px 4px;display:flex;justify-content:flex-end"><button class="link" style="min-height:40px;padding:4px 0" data-act="popt" aria-expanded="' + !!pr.opts + '">' + (pr.opts ? 'Hide display options' : 'Display options') + '</button></div>';
+  if (!pr.opts) return head;
+  var ww = canWake()
+    ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:14px;color:var(--ink);font-weight:400">Keep the screen on</span><button class="sw" role="switch" data-act="wake" aria-checked="' + !!wantWake + '">' + (wantWake ? 'On' : 'Off') + '</button></div>'
+    : '<div class="small">This browser cannot keep the screen on.</div>';
+  return head + '<div class="optp"><div class="eyebrow">Look</div>' + lookChips(th) + ww +
+    '<div class="eyebrow">View</div><div class="chips"><button class="chip' + (cur === 'step' ? ' on' : '') + '" data-act="pmode" data-m="step" aria-pressed="' + (cur === 'step') + '">One at a time</button><button class="chip' + (cur === 'list' ? ' on' : '') + '" data-act="pmode" data-m="list" aria-pressed="' + (cur === 'list') + '">List</button><button class="chip' + (lsGet(K.cues, true) ? ' on' : '') + '" data-act="cues" aria-pressed="' + !!lsGet(K.cues, true) + '">Prompts</button></div></div>';
 }
 function vPractiseList() {
   var pr = S.pr, plan = pr.plan, cues = lsGet(K.cues, true), n = plan.poses.length;
@@ -745,7 +780,7 @@ function vPractiseList() {
 }
 function vPractise() {
   if (S.pr.mode === 'list') return vPractiseList();
-  var pr = S.pr, plan = pr.plan, n = plan.poses.length, x = plan.poses[pr.i], p = byId[x.id], T = pr.T;
+  var pr = S.pr, plan = pr.plan, n = plan.poses.length, x = plan.poses[pr.i], p = byId[x.id], T = pr.T, nx = plan.poses[pr.i + 1];
   var primary = '', primaryIsDone = false;
   if (T) {
     if (T.running) primary = '<button class="btn" data-act="tpause">Pause</button>';
@@ -753,18 +788,18 @@ function vPractise() {
     else if (T.finished) { primary = '<button class="btn" data-act="pdone">Done, next</button>'; primaryIsDone = true; }
     else primary = '<button class="btn" data-act="tstart">' + (T.left < T.secs ? 'Resume' : 'Start timer') + '</button>';
   }
-  var out = '<div class="full"><div><div class="top" style="padding-bottom:12px"><div><div class="eyebrow">' + esc(plan.title) + '</div><div style="font-size:13px;color:var(--mid)">Pose ' + (pr.i + 1) + ' of ' + n + '</div></div><button class="btn ghost" data-act="pend">End practice</button></div>' +
-    '<div class="bar"><i style="width:' + Math.round((pr.i) / n * 100) + '%"></i></div><div style="height:12px"></div>' + modeSwitch('step') +
-    '<div class="sec" style="padding-top:18px">' + pic(x.id, false) + '<div><h1 style="margin:0">' + esc(p[2]) + '</h1>' + (DATA.eng[x.id] ? '<div style="color:var(--mid)">' + esc(DATA.eng[x.id]) + '</div>' : '') + '</div>' +
+  var cues = lsGet(K.cues, true) && CUES[x.id] ? '<div class="cues">' + CUES[x.id].map(function (c) { return '<p>' + esc(c) + '</p>'; }).join('') + '</div>' : '';
+  return '<div class="full nopad"><div class="pstep">' +
+    '<div class="top" style="padding:14px 24px 8px"><div><div class="eyebrow">' + esc(plan.title) + '</div><div style="font-size:13px;color:var(--mid)">Pose ' + (pr.i + 1) + ' of ' + n + '</div></div><button class="btn ghost" style="min-height:40px" data-act="pend">End practice</button></div>' +
+    '<div class="bar"><i style="width:' + Math.round((pr.i) / n * 100) + '%"></i></div>' + modeSwitch('step') +
+    '<div class="sec" style="padding-top:6px;gap:10px">' + pic(x.id, false) + '<div><h1 style="margin:0">' + esc(p[2]) + '</h1>' + (DATA.eng[x.id] ? '<div style="color:var(--mid)">' + esc(DATA.eng[x.id]) + '</div>' : '') + '</div>' +
     (x.props.length ? '<div class="chips">' + x.props.map(function (q) { return '<span class="pill">' + esc(q) + '</span>'; }).join('') + '</div>' : '') +
     (x.hold ? '<div style="color:var(--ink);font-weight:400">Hold: ' + esc(x.hold) + '</div>' : '<div style="color:var(--mid)">Take your time.</div>') +
-    (lsGet(K.cues, true) && CUES[x.id] ? '<div class="cues">' + CUES[x.id].map(function (c) { return '<p>' + esc(c) + '</p>'; }).join('') + '</div>' : '') +
-    (x.note ? '<div class="note" style="font-style:italic">' + esc(x.note) + '</div>' : '') +
     (T ? '<div class="timer" id="tm" aria-live="off">' + fmt(T.left) + '</div>' + (T.sides > 1 ? '<div style="text-align:center;color:var(--mid)">Side ' + T.side + ' of ' + T.sides + '</div>' : '') : '') +
-    (primary ? primary : '') +
-    '<div class="row">' + (primaryIsDone ? '' : '<button class="btn' + (primary ? ' ghost' : '') + '" data-act="pdone">Done, next</button>') + '<button class="btn ghost" data-act="pskip">Skip</button>' + (pr.i > 0 ? '<button class="btn ghost" data-act="pback">Back</button>' : '') + '</div>' +
-    '</div></div></div>';
-  return out;
+    cues + (x.note ? '<div class="note" style="font-style:italic">' + esc(x.note) + '</div>' : '') + '</div>' +
+    '<div class="pbar"><div class="nextup" id="nextup">' + (nx ? 'Next up: <b>' + esc(byId[nx.id][2]) + '</b>' : 'This is the last pose') + '</div>' + (primary ? primary : '') +
+    '<div class="row">' + (pr.i > 0 ? '<button class="btn ghost" data-act="pback">Back</button>' : '') + '<button class="btn ghost" data-act="pskip">Skip</button>' + (primaryIsDone ? '' : '<button class="btn' + (primary ? ' ghost' : '') + '" data-act="pdone">Done, next</button>') + '</div></div>' +
+    '</div></div>';
 }
 function advance(status) {
   var pr = S.pr; pr.res[pr.i] = status; if (tickId) { clearInterval(tickId); tickId = null; }
@@ -805,6 +840,129 @@ function vAfter() {
 }
 
 /* ---------- Render and events ---------- */
+/* ---------- Trainee layer (shown only when the code's plan is Trainee) ---------- */
+var STAGES = [['observing', 'Observing'], ['mirroring', 'Mirroring'], ['assisting', 'Assisting with 1 or 2 poses'], ['classes', 'My classes']];
+var STEPS = [['observe', 'Observing a class'], ['mirror', 'Mirroring'], ['mdemo', 'Mentor demonstrating on me'], ['sdemo', 'Demonstrating myself'], ['instruct', 'Instructing'], ['adjd', 'Hands-on adjusting, directed and watched'], ['adja', 'Assisting with adjustments'], ['twohands', 'Two pairs of hands'], ['equip', 'Setting up and demonstrating equipment'], ['asanas', 'Teaching one or more \u0101sanas'], ['entire', 'Teaching entire classes under supervision'], ['prana', 'Teaching pr\u0101\u1e47\u0101y\u0101ma, observed'], ['plans', 'Talking through my mentor\u2019s lesson plans']];
+var ASSIGN = [['a1', '1. Eight Limbs of Yoga, with yamas and niyamas', '1000 to 2000 words'], ['a2', '2. A class plan for continuing beginners', 'A 1\u00bd hour class'], ['a3', '3. \u015ava\u015bana and supine Ujj\u0101yi and Viloma pr\u0101\u1e47\u0101y\u0101ma', '1000 to 2000 words'], ['a4', '4. Teaching pr\u0101\u1e47\u0101y\u0101ma to a peer group', 'Practical, after at least 6 months observing pr\u0101\u1e47\u0101y\u0101ma and passing 3']];
+var ASTAT = ['Not started', 'Drafting', 'Submitted', 'Passed'];
+var CHECKS = [['m1', 'Module 1'], ['m2', 'Module 2'], ['m3', 'Module 3'], ['m4', 'Module 4'], ['m5', 'Module 5'], ['m6', 'Module 6'], ['m7', 'Module 7'], ['rq', 'Revision questionnaire'], ['fa', 'First Aid certificate'], ['c1', 'Several entire \u0101sana classes taught'], ['c2', 'Safe \u015a\u012brsh\u0101sana with beginners'], ['c3', 'Safe Sarv\u0101\u1e45g\u0101sana with beginners'], ['c4', 'Several pr\u0101\u1e47\u0101y\u0101ma sessions taught']];
+function isTrainee() { return !!((S.id && /trainee/i.test(S.id.plan || '')) || qs.get('trainee')); }
+function getTr() { var t = lsGet(K.tr, null); if (!t || typeof t !== 'object') t = {}; if (!Array.isArray(t.sessions)) t.sessions = []; if (typeof t.stage !== 'number') t.stage = 0; if (!t.starts) t.starts = {}; if (!t.items) t.items = {}; if (!t.ticks) t.ticks = {}; return t; }
+function setTr(t) { lsSet(K.tr, t); }
+function stepLabel(k) { var r = STEPS.filter(function (s) { return s[0] === k; })[0]; return r ? r[1] : k; }
+function stageLabel(k) { var r = STAGES.filter(function (s) { return s[0] === k; })[0]; return r ? r[1] : k; }
+function hrs(m) { return (Math.round(m / 6) / 10).toString().replace(/\.0$/, ''); }
+function newQ(t) { return { date: ldate(), step: '', mins: 90, cls: '', teacher: '', poses: [], reflect: '', debrief: '', feedback: '', flag: '', share: true, remind: true, open: '', ps: '', id: '' }; }
+function trTotals(t) {
+  var by = {}, st = {};
+  STEPS.forEach(function (s) { by[s[0]] = { n: 0, m: 0 }; }); STAGES.forEach(function (s) { st[s[0]] = { n: 0, m: 0 }; });
+  t.sessions.forEach(function (e) { if (!e.finishedOnly && by[e.step]) { by[e.step].n++; by[e.step].m += +e.mins || 0; } if (st[e.stage]) { st[e.stage].n++; st[e.stage].m += +e.mins || 0; } });
+  return { by: by, st: st };
+}
+function monthsSince(s) { return Math.max(0, (dn(ldate()) - dn(s)) / 30.4); }
+function trConcerns(t) {
+  var out = [], td = dn(ldate());
+  t.sessions.forEach(function (e) {
+    if (e.flag === 'me') out.push({ k: 'Flagged by me', s: longDate(e.date) + ', ' + stepLabel(e.step) });
+    if (e.flag === 'mentor') out.push({ k: 'Mentor raised', s: longDate(e.date) + ', ' + stepLabel(e.step) });
+    if (!e.reflect && td - dn(e.date) > 7) out.push({ k: 'Needs reflection', s: longDate(e.date) + ', ' + stepLabel(e.step) + ' (over a week ago)' });
+  });
+  if (t.sessions.length) { var last = t.sessions.reduce(function (a, e) { return e.date > a ? e.date : a; }, ''); if (td - dn(last) > 21) out.push({ k: 'Quiet spell', s: 'Nothing logged since ' + longDate(last) }); }
+  var cur = STAGES[t.stage][0], sd = t.starts[cur]; if (sd && monthsSince(sd) > 6.5) out.push({ k: 'Past six months', s: stageLabel(cur) + ' began ' + longDate(sd) });
+  return out;
+}
+function trNudge() {
+  if (!isTrainee()) return [];
+  var t = getTr(), td = ldate();
+  return t.sessions.filter(function (e) { return e.remind && !e.reflect && e.date < td; });
+}
+function nudgeBanner() {
+  var n = trNudge(); if (!n.length) return '';
+  return '<div class="sec" style="padding-top:12px"><div class="note"><b style="color:var(--ink);font-weight:500">' + (n.length === 1 ? 'One session is waiting for your reflection.' : n.length + ' sessions are waiting for your reflection.') + '</b> <button class="link" style="padding:0;min-height:0" data-act="trgo">Open Training</button></div></div>';
+}
+function drawerBtn(key, label, open, extra) { return '<button class="drw" data-act="tqopen" data-k="' + key + '" aria-expanded="' + open + '"><span>' + label + '</span><span class="small">' + (extra || '') + (open ? '  \u2212' : '  +') + '</span></button>'; }
+function poseResults(q) {
+  var w = strip(q || ''); if (!w) return '<div class="small">Type a few letters to find a pose.</div>';
+  var r = POSES.filter(function (p) { return strip(p[2]).indexOf(w) > -1; }).slice(0, 8);
+  return r.length ? '<div class="chips">' + r.map(function (p) { return '<button class="chip" data-act="tqpose" data-id="' + p[0] + '">+ ' + esc(p[2]) + '</button>'; }).join('') + '</div>' : '<div class="small">No pose found.</div>';
+}
+function quickForm() {
+  var q = S.tq, t = getTr(), editing = !!q.id;
+  var out = '<div class="card" style="display:flex;flex-direction:column;gap:12px"><div class="eyebrow">' + (editing ? 'Finish this session' : 'Log a session') + '</div>' +
+    '<div><label class="f" for="tq-date">Date</label><input type="date" id="tq-date" value="' + esc(q.date) + '" max="' + ldate() + '"></div>' +
+    '<div><div class="eyebrow" style="margin-bottom:6px">What I did</div><div class="chips">' + STEPS.map(function (s) { return '<button class="chip' + (q.step === s[0] ? ' on' : '') + '" data-act="tqstep" data-k="' + s[0] + '" aria-pressed="' + (q.step === s[0]) + '">' + esc(s[1]) + '</button>'; }).join('') + '</div></div>' +
+    '<div><label class="f" for="tq-mins">Minutes</label><input type="text" inputmode="numeric" id="tq-mins" value="' + esc(q.mins) + '"></div>' +
+    '<div><label class="f" for="tq-cls">Class</label><input type="text" id="tq-cls" maxlength="80" value="' + esc(q.cls) + '" placeholder="For example, Tuesday evening level 1"></div>' +
+    '<div><label class="f" for="tq-teacher">Teacher</label><input type="text" id="tq-teacher" maxlength="60" value="' + esc(q.teacher) + '"></div>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:14px;font-weight:400">Remind me tomorrow morning to reflect</span><button class="sw" role="switch" data-act="tqremind" aria-checked="' + !!q.remind + '">' + (q.remind ? 'On' : 'Off') + '</button></div>';
+  var ps = q.poses.map(function (id) { return '<span class="pill">' + esc(pname(id)) + ' <button class="link" style="padding:0 0 0 6px;min-height:0" data-act="tqunpose" data-id="' + id + '" aria-label="Remove ' + esc(pname(id)) + '">\u00d7</button></span>'; }).join('');
+  out += '<div class="drws">' +
+    drawerBtn('poses', 'Poses and props', q.open === 'poses', q.poses.length ? q.poses.length + ' added' : '') +
+    (q.open === 'poses' ? '<div class="drb"><label class="f" for="tq-ps">Find a pose</label><input type="text" id="tq-ps" value="' + esc(q.ps) + '" autocomplete="off"><div id="tq-pr">' + poseResults(q.ps) + '</div>' + (ps ? '<div class="chips">' + ps + '</div>' : '') + '</div>' : '') +
+    drawerBtn('reflect', 'My reflection', q.open === 'reflect', q.reflect ? 'written' : '') +
+    (q.open === 'reflect' ? '<div class="drb"><textarea id="tq-reflect" maxlength="3000" placeholder="What I noticed, what I would do differently.">' + esc(q.reflect) + '</textarea></div>' : '') +
+    drawerBtn('debrief', 'Debrief and mentor feedback', q.open === 'debrief', (q.debrief || q.feedback) ? 'written' : '') +
+    (q.open === 'debrief' ? '<div class="drb"><label class="f" for="tq-debrief">Debrief</label><textarea id="tq-debrief" maxlength="3000">' + esc(q.debrief) + '</textarea><label class="f" for="tq-feedback" style="margin-top:10px">Feedback from my mentor or teacher</label><textarea id="tq-feedback" maxlength="3000">' + esc(q.feedback) + '</textarea></div>' : '') +
+    drawerBtn('share', 'Share and flag', q.open === 'share', q.flag ? 'flagged' : '') +
+    (q.open === 'share' ? '<div class="drb"><div class="chips"><button class="chip' + (q.flag === 'me' ? ' on' : '') + '" data-act="tqflag" data-k="me" aria-pressed="' + (q.flag === 'me') + '">I\u2019d like this looked at</button><button class="chip' + (q.flag === 'mentor' ? ' on' : '') + '" data-act="tqflag" data-k="mentor" aria-pressed="' + (q.flag === 'mentor') + '">My mentor raised a concern</button></div><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px"><span style="font-size:14px;font-weight:400">Send this to my mentor\u2019s log</span><button class="sw" role="switch" data-act="tqshare" aria-checked="' + !!q.share + '">' + (q.share ? 'On' : 'Off') + '</button></div></div>' : '') +
+    '</div>' +
+    '<div class="note">This is not the place for students\u2019 names or health details. Describe what you did and how you taught it.</div>' +
+    '<button class="btn" data-act="tqsave">' + (editing ? 'Save changes' : 'Save session') + '</button>' + (editing ? '<button class="link" data-act="tqcancel" style="color:var(--mid)">Cancel</button>' : '') + '</div>';
+  return out;
+}
+function vTraining() {
+  var t = getTr(), tot = trTotals(t), cur = STAGES[t.stage], sd = t.starts[cur[0]], mo = sd ? monthsSince(sd) : 0;
+  if (!S.tq) S.tq = newQ();
+  var out = nudgeBanner().replace('<div class="sec" style="padding-top:12px">', '<div style="padding-top:0">') ;
+  var all = 0; STAGES.forEach(function (s) { all += tot.st[s[0]].m; });
+  out += '<div class="card hero" style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow" style="color:var(--onnavy2)">Where you are</div><h2 style="color:var(--onnavy)">Stage ' + (t.stage + 1) + ' of 4: ' + esc(cur[1]) + '</h2>' +
+    '<div style="color:var(--onnavy2);font-size:14px">' + (sd ? 'Began ' + esc(longDate(sd)) + ', month ' + Math.min(6, Math.floor(mo) + 1) + ' of 6' : 'Set the day you began this stage') + '</div>' +
+    '<div class="bar"><i style="width:' + Math.min(100, Math.round(mo / 6 * 100)) + '%"></i></div>' +
+    '<div style="color:var(--onnavy);font-size:14px">' + tot.st[cur[0]].n + ' sessions, about ' + hrs(tot.st[cur[0]].m) + ' h in this stage. ' + hrs(all) + ' h in all.</div>' +
+    '<div class="row">' + (sd ? '' : '<button class="btn" data-act="trstart">Began today</button>') + (t.stage < 3 ? '<button class="btn ghost" data-act="trnext">' + (S.trArm === 'next' ? 'Tap again to move on' : 'Move to next stage') + '</button>' : '') + '</div></div>';
+  out += quickForm();
+  var todo = t.sessions.filter(function (e) { return !e.reflect; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  out += '<div class="eyebrow" style="margin-top:6px">To finish' + (todo.length ? ' \u00b7 ' + todo.length : '') + '</div>';
+  out += todo.length ? '<div class="list">' + todo.map(function (e) { return '<div class="li"><div class="t"><div class="n">' + esc(stepLabel(e.step)) + '</div><div class="s">' + esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min' + (e.cls ? ' \u00b7 ' + esc(e.cls) : '') + '</div></div><button class="pill" data-act="tqedit" data-id="' + esc(e.id) + '">Finish this one</button></div>'; }).join('') + '</div>' : '<div class="small">Nothing waiting. Sessions without a reflection will show here.</div>';
+  out += '<div class="eyebrow" style="margin-top:10px">Teaching steps, each tracked separately</div><div class="list">' + STEPS.map(function (s) { var x = tot.by[s[0]]; return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(s[1]) + '</div></div><span class="pill' + (x.n ? ' fill' : '') + '">' + x.n + ' \u00b7 ' + hrs(x.m) + ' h</span></div>'; }).join('') + '</div>';
+  var rec = t.sessions.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.when < b.when ? 1 : -1); }).slice(0, 8);
+  if (rec.length) out += '<div class="eyebrow" style="margin-top:10px">Recent sessions</div><div class="list">' + rec.map(function (e) { return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(stepLabel(e.step)) + '</div><div class="s">' + esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min \u00b7 ' + esc(stageLabel(e.stage)) + (e.poses && e.poses.length ? ' \u00b7 ' + e.poses.length + ' poses' : '') + '</div></div><span class="pill">' + (e.share ? (e.sent === true ? 'Sent' : e.sent === 'rejected' ? 'Not sent' : 'Waiting') : 'Phone only') + '</span></div>'; }).join('') + '</div>';
+  var cn = trConcerns(t);
+  out += '<div class="eyebrow" style="margin-top:10px">Areas of concern</div>' + (cn.length ? '<div class="list">' + cn.map(function (c) { return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(c.k) + '</div><div class="s">' + esc(c.s) + '</div></div></div>'; }).join('') + '</div>' : '<div class="small">Nothing flagged.</div>');
+  out += '<div class="eyebrow" style="margin-top:10px">Written work and practical</div><div class="list">' + ASSIGN.map(function (a) { var st = t.items[a[0]] || 0; return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(a[1]) + '</div><div class="s">' + esc(a[2]) + '</div></div><button class="pill' + (st >= 2 ? ' fill' : '') + '" data-act="tritem" data-k="' + a[0] + '">' + ASTAT[st] + '</button></div>'; }).join('') + '</div>';
+  out += '<div class="eyebrow" style="margin-top:10px">Modules and checks</div><div class="list">' + CHECKS.map(function (c) { var on = !!t.ticks[c[0]]; return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(c[1]) + '</div></div><button class="pill' + (on ? ' fill' : '') + '" data-act="trtick" data-k="' + c[0] + '" aria-pressed="' + on + '">' + (on ? 'Done' : 'Not yet') + '</button></div>'; }).join('') + '</div>';
+  var bak = lsGet(K.bak, 0), stale = Date.now() - (bak || 0) > 14 * 864e5;
+  out += '<div class="note">Your training record lives on this phone. ' + (stale ? 'It has been a while since your last backup. ' : '') + '<button class="link" style="padding:0;min-height:0" data-act="export">Save a backup now</button></div>';
+  return out;
+}
+function saveTq() {
+  var q = S.tq, t = getTr();
+  if (!q.step) { toast('Choose what you did first'); return; }
+  var mins = Math.round(+String(q.mins).replace(/[^0-9.]/g, '')); if (!(mins >= 1 && mins <= 600)) { toast('Please enter minutes between 1 and 600'); return; }
+  var td = ldate(), lo = isoFromDn(dn(td) - 30); if (!/^\d{4}-\d{2}-\d{2}$/.test(q.date) || q.date > td || q.date < lo) { toast('Please choose a date from the last 30 days'); return; }
+  var e = q.id ? t.sessions.filter(function (x) { return x.id === q.id; })[0] : null, isNew = !e;
+  if (!e) { e = { id: rid(), stage: STAGES[t.stage][0], when: new Date().toISOString() }; t.sessions.push(e); }
+  e.date = q.date; e.step = q.step; e.mins = mins; e.cls = q.cls.trim(); e.teacher = q.teacher.trim(); e.poses = q.poses.slice(); e.reflect = q.reflect.trim(); e.debrief = q.debrief.trim(); e.feedback = q.feedback.trim(); e.flag = q.flag; e.share = !!q.share; e.remind = !!q.remind; e.sent = false;
+  setTr(t); S.tq = newQ(); toast(isNew ? 'Session saved' : 'Changes saved'); render(); flush();
+}
+function flushTrain() {
+  if (!isTrainee() || !S.id || !S.id.code || S.codeBad) return Promise.resolve();
+  var t = getTr(), todo = t.sessions.filter(function (e) { return e.share && !e.sent; });
+  if (!todo.length) return Promise.resolve();
+  var chain = Promise.resolve(), any = false;
+  todo.forEach(function (e) {
+    chain = chain.then(function () {
+      return Backend.trainEntry(S.id.code, e).then(function (r) {
+        var t2 = getTr(), x = t2.sessions.filter(function (y) { return y.id === e.id; })[0]; if (!x) return;
+        if (r.ok) { if (JSON.stringify(x) === JSON.stringify(e)) x.sent = true; any = true; }
+        else if (r.error === 'code') S.codeBad = true;
+        else if (r.error === 'bad' || r.error === 'limit') x.sent = 'rejected';
+        setTr(t2);
+      });
+    }).catch(function () {});
+  });
+  return chain.then(function () { if (any || S.codeBad) render(); });
+}
 function render() {
   var app = $('#app'), v = S.view, h = '';
   if (v === 'welcome') h = vWelcome();
@@ -830,6 +988,7 @@ document.addEventListener('input', function (e) {
   else if (t.id === 'mine' && S.af) S.af.mine = t.value;
   else if (t.id === 'minv' && S.af) { var mv = Math.round(+t.value); if (mv >= 1 && mv <= 300) S.af.mins = mv; }
   else if (t.id === 'vnote' && S.af) S.af.note = t.value;
+  else if (t.id && t.id.indexOf('tq-') === 0 && S.tq) { var f = t.id.slice(3); if (f === 'ps') { S.tq.ps = t.value; var pr_ = $('#tq-pr'); if (pr_) pr_.innerHTML = poseResults(t.value); } else if (f !== 'date') S.tq[f] = t.value; }
 });
 document.addEventListener('change', function (e) {
   var t = e.target;
@@ -837,6 +996,7 @@ document.addEventListener('change', function (e) {
   else if (t.id === 'talk' && S.af) S.af.talk = t.checked;
   else if (t.id === 'minv' && S.af) { var mv2 = Math.round(+t.value); S.af.mins = mv2 >= 1 && mv2 <= 300 ? mv2 : Math.min(300, Math.max(1, S.af.mins)); t.value = S.af.mins; }
   else if (t.id === 'pdate' && S.af) { var td = ldate(), lo = isoFromDn(dn(td) - 7); if (/^\d{4}-\d{2}-\d{2}$/.test(t.value) && t.value >= lo && t.value <= td) S.af.date = t.value; else { t.value = S.af.date || td; toast('Please choose a date from the last 7 days'); } }
+  else if (t.id === 'tq-date' && S.tq) S.tq.date = t.value;
   else if (t.id === 'imp' && t.files && t.files[0]) importLog(t.files[0]);
 });
 
@@ -869,6 +1029,8 @@ document.addEventListener('click', function (e) {
   else if (a === 'tstart') { var T = S.pr.T; T.running = true; T.endAt = Date.now() + T.left * 1000; if (!tickId) tickId = setInterval(tick, 250); render(); }
   else if (a === 'tpause') { var T2 = S.pr.T; tick(); T2.running = false; clearInterval(tickId); tickId = null; render(); }
   else if (a === 'tnext') { var T3 = S.pr.T; T3.side++; T3.left = T3.secs; T3.finished = false; T3.running = true; T3.endAt = Date.now() + T3.left * 1000; if (!tickId) tickId = setInterval(tick, 250); render(); }
+  else if (a === 'popt') { S.pr.opts = !S.pr.opts; render(); }
+  else if (a === 'wake') { wantWake = !wantWake; lsSet(K.wake, wantWake); if (wantWake) lock(); else unlock(); render(); }
   else if (a === 'pdone') advance('done');
   else if (a === 'pskip') advance('skip');
   else if (a === 'pback') { if (tickId) { clearInterval(tickId); tickId = null; } S.pr.i = Math.max(0, S.pr.i - 1); makeTimer(); render(); }
@@ -877,7 +1039,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'mm') { S.af.mins = Math.max(1, S.af.mins - 1); $('#minv').value = S.af.mins; }
   else if (a === 'mp') { S.af.mins = Math.min(300, S.af.mins + 1); $('#minv').value = S.af.mins; }
   else if (a === 'inclass') { var pk = b.getAttribute('data-k'), pl = DATA.plans.filter(function (x) { return x.key === pk; })[0]; if (pl) { if (S.inclassArmed === pk) logInClass(pl); else { S.inclassArmed = pk; render(); } } }
-  else if (a === 'logtab') { S.logTab = b.getAttribute('data-t') === 'journal' ? 'journal' : 'practice'; S.logOpen = null; S.jOpen = null; render(); }
+  else if (a === 'logtab') { var lt = b.getAttribute('data-t'); S.logTab = lt === 'journal' ? 'journal' : (lt === 'training' && isTrainee()) ? 'training' : 'practice'; S.logOpen = null; S.jOpen = null; render(); }
   else if (a === 'jhide') { var o1 = jopts(); o1.hide = monday(ldate()); lsSet(K.jo, o1); render(); }
   else if (a === 'jnew') { S.jw = { kind: 'free', prompt: '', text: '', back: 'log' }; S.view = 'jwrite'; render(); window.scrollTo(0, 0); }
   else if (a === 'jthought') { S.jw = { kind: 'thought', prompt: promptAt(0), pi: 0, text: '', back: S.view }; S.view = 'jwrite'; render(); window.scrollTo(0, 0); }
@@ -936,7 +1098,22 @@ document.addEventListener('click', function (e) {
   else if (a === 'discard') { if (confirm('Leave without saving this practice?')) { S.af = null; S.view = 'home'; render(); window.scrollTo(0, 0); } }
   else if (a === 'theme') { lsSet(K.theme, b.getAttribute('data-t')); document.documentElement.setAttribute('data-theme', b.getAttribute('data-t')); render(); }
   else if (a === 'export') exportLog();
-  else if (a === 'wipe') { if (confirm('Delete your practice log and journal from this phone? This cannot be undone. Anything already sent to Vicky stays with her until you ask her to delete it.')) { setLog([]); setJr([]); toast('Log and journal deleted'); render(); } }
+  else if (a === 'trgo') { S.view = 'log'; S.logTab = 'training'; render(); window.scrollTo(0, 0); }
+  else if (a === 'tqopen') { var kk = b.getAttribute('data-k'); S.tq.open = S.tq.open === kk ? '' : kk; render(); }
+  else if (a === 'tqstep') { S.tq.step = b.getAttribute('data-k'); render(); }
+  else if (a === 'tqremind') { S.tq.remind = !S.tq.remind; render(); }
+  else if (a === 'tqshare') { S.tq.share = !S.tq.share; render(); }
+  else if (a === 'tqflag') { var fk = b.getAttribute('data-k'); S.tq.flag = S.tq.flag === fk ? '' : fk; render(); }
+  else if (a === 'tqpose') { var pid = +b.getAttribute('data-id'); if (S.tq.poses.indexOf(pid) < 0) S.tq.poses.push(pid); S.tq.ps = ''; render(); var psx = $('#tq-ps'); if (psx) psx.focus(); }
+  else if (a === 'tqunpose') { var up = +b.getAttribute('data-id'); S.tq.poses = S.tq.poses.filter(function (x) { return x !== up; }); render(); }
+  else if (a === 'tqsave') saveTq();
+  else if (a === 'tqcancel') { S.tq = newQ(); render(); }
+  else if (a === 'tqedit') { var et = getTr().sessions.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]; if (et) { S.tq = { date: et.date, step: et.step, mins: et.mins, cls: et.cls || '', teacher: et.teacher || '', poses: (et.poses || []).slice(), reflect: et.reflect || '', debrief: et.debrief || '', feedback: et.feedback || '', flag: et.flag || '', share: et.share !== false, remind: !!et.remind, open: 'reflect', ps: '', id: et.id }; render(); window.scrollTo(0, 0); } }
+  else if (a === 'trstart') { var t1 = getTr(); t1.starts[STAGES[t1.stage][0]] = ldate(); setTr(t1); render(); }
+  else if (a === 'trnext') { if (S.trArm !== 'next') { S.trArm = 'next'; render(); } else { var t2 = getTr(); if (t2.stage < 3) { t2.stage++; t2.starts[STAGES[t2.stage][0]] = ldate(); setTr(t2); } S.trArm = null; render(); } }
+  else if (a === 'tritem') { var t3 = getTr(), ik = b.getAttribute('data-k'); t3.items[ik] = ((t3.items[ik] || 0) + 1) % ASTAT.length; setTr(t3); render(); }
+  else if (a === 'trtick') { var t4 = getTr(), tk = b.getAttribute('data-k'); t4.ticks[tk] = !t4.ticks[tk]; setTr(t4); render(); }
+  else if (a === 'wipe') { if (confirm('Delete your practice log and journal from this phone? This cannot be undone. Anything already sent to Vicky stays with her until you ask her to delete it.')) { setLog([]); setJr([]); try { localStorage.removeItem(K.tr); } catch (e) {} toast('Log and journal deleted'); render(); } }
   else if (a === 'forget') { if (confirm('Remove your student code from this phone? Your practice log stays.')) { S.id = { code: '', name: '', plan: 'Class', consent: '' }; lsSet(K.id, S.id); S.codeBad = false; render(); } }
   else if (a === 'addcode') { S.view = 'welcome'; S.welcomeErr = ''; render(); }
 });
@@ -954,7 +1131,7 @@ function saveAfter(send) {
   else toast('Saved on this phone');
 }
 function exportLog() {
-  var blob = new Blob([JSON.stringify({ app: 'iyengar-victoria-student', v: 2, exported: new Date().toISOString(), log: getLog(), journal: getJr() }, null, 1)], { type: 'application/json' });
+  var blob = new Blob([JSON.stringify({ app: 'iyengar-victoria-student', v: 2, exported: new Date().toISOString(), log: getLog(), journal: getJr(), train: getTr() }, null, 1)], { type: 'application/json' });
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-practice-log-' + ldate() + '.json'; document.body.appendChild(a); a.click(); a.remove();
   lsSet(K.bak, Date.now()); render();
 }
@@ -968,6 +1145,7 @@ function importLog(file) {
       var ji = (d && Array.isArray(d.journal)) ? d.journal : [], jc = getJr(), jseen = {}, jadd = 0; jc.forEach(function (x) { jseen[x.id] = 1; });
       ji.forEach(function (x) { if (x && x.id && x.date && typeof x.text === 'string' && x.text.trim() && !jseen[x.id]) { jc.push({ id: String(x.id), date: String(x.date), when: String(x.when || x.date), kind: ['thought', 'reading', 'free'].indexOf(x.kind) > -1 ? x.kind : 'free', prompt: String(x.prompt || '').slice(0, 300), ref: String(x.ref || ''), text: x.text.slice(0, 5000) }); jadd++; } });
       if (jadd) setJr(jc);
+      if (d && d.train && typeof d.train === 'object' && Array.isArray(d.train.sessions)) { var tc = getTr(), tseen = {}; tc.sessions.forEach(function (x) { tseen[x.id] = 1; }); d.train.sessions.forEach(function (x) { if (x && x.id && x.date && x.step && !tseen[x.id]) { x.sent = false; tc.sessions.push(x); } }); ['starts', 'items', 'ticks'].forEach(function (k) { if (d.train[k] && typeof d.train[k] === 'object') Object.keys(d.train[k]).forEach(function (kk) { if (tc[k][kk] === undefined) tc[k][kk] = d.train[k][kk]; }); }); if (typeof d.train.stage === 'number' && !tc.sessions.length) tc.stage = d.train.stage; setTr(tc); }
       toast(add + (add === 1 ? ' practice' : ' practices') + (jadd ? ' and ' + jadd + (jadd === 1 ? ' journal entry' : ' journal entries') : '') + ' restored'); render();
     } catch (e) { toast('That file could not be read'); }
   };
@@ -1010,7 +1188,7 @@ readHandoff();
 showPending();
 loadData();
 render();
-window.__app = { S: S, DATA: DATA, getLog: getLog, getJr: getJr };
+window.__app = { S: S, DATA: DATA, getLog: getLog, getJr: getJr, getTr: getTr };
 })();
 </script>
 </body>
