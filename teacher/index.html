@@ -123,7 +123,7 @@ h1{margin:6px 0 4px;font-family:Lora,Georgia,serif;font-weight:400;font-size:38p
 <script>
 var CFG = {
   backend: 'https://script.google.com/macros/s/AKfycbz--Ilg6KJ3cwdhBE9gWd3TM18lkuouNh03i_aEB00pVcqvofxkIovhpOZpyfrtI2PQ/exec',
-  version: '1.2'
+  version: '1.2.1'
 };
 var KEYNAME = 'ivt-key-v1';
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -189,6 +189,7 @@ function draw(){
   if (needs.length) { list.appendChild(h('div', 'section', 'Needs a look · ' + needs.length)); needs.forEach(function (r) { list.appendChild(rowEl(r, ti)); }); }
   if (rest.length) { list.appendChild(h('div', 'section', (needs.length ? 'Everyone else' : 'All students') + ' · ' + rest.length)); rest.forEach(function (r) { list.appendChild(rowEl(r, ti)); }); }
   $('foot').textContent = 'Needs a look: asked to talk, ' + 21 + ' days without practice, or a low feel two sessions running. Going well: practice on two different days in the week, or a question in a note. A student who taps \u201cI did this in class\u201d counts as a practice. Entries arrive from each student\u2019s phone into a Google Sheet that only I can open. Page v' + CFG.version + '.';
+  $('foot').textContent += ' Page ' + CFG.version + ' \u00b7 script ' + (data && data.v ? data.v : 'older than 1.6.2') + '.';
   if (selected) { var s = data.rows.filter(function (r) { return r.code === selected; })[0]; if (s) openStudent(s); }
 }
 
