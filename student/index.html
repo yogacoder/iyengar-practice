@@ -161,7 +161,7 @@ var CFG = {
   email: 'iyengarnorwich@proton.me',
   phoneShow: '07888 655342',
   whatsapp: '447888655342',
-  version: '1.6.1'
+  version: '1.6.2'
 };
 
 /* ---------- Poses (built in, so the app opens before the sheet loads) ---------- */
@@ -260,7 +260,7 @@ var Backend = {
   },
   hello: function (code) { return this.call_({ action: 'hello', code: code }); },
   trainEntry: function (code, e) {
-    return this.call_({ action: 'train', code: code, entryId: e.id, date: e.date, stage: stageLabel(e.stage), step: stepLabel(e.step), minutes: e.mins, cls: e.cls, teacher: e.teacher, poses: (e.poses || []).map(pname).join('; '), reflect: e.reflect, debrief: e.debrief, feedback: e.feedback, flag: e.flag, finished: !!e.reflect });
+    return this.call_({ action: 'train', code: code, entryId: e.id, date: e.date, stage: stageLabel(e.stage), step: stepLabel(e.step), minutes: e.mins, cls: e.cls, teacher: e.teacher, poses: (e.poses || []).map(pname).join('; '), reflect: e.reflect, debrief: e.debrief, feedback: e.feedback, flag: e.flag, finished: e.hist ? 'hist' : !!e.reflect });
   },
   logEntry: function (code, e) {
     return this.call_({ action: 'log', code: code, entryId: e.id, date: e.date, minutes: e.mins, feel: e.attended ? undefined : e.feel, attended: e.attended ? true : undefined, talk: !!e.talk,
@@ -842,7 +842,8 @@ function vAfter() {
 /* ---------- Render and events ---------- */
 /* ---------- Trainee layer (shown only when the code's plan is Trainee) ---------- */
 var STAGES = [['observing', 'Observing'], ['mirroring', 'Mirroring'], ['assisting', 'Assisting with 1 or 2 poses'], ['classes', 'My classes']];
-var STEPS = [['observe', 'Observing a class'], ['mirror', 'Mirroring'], ['mdemo', 'Mentor demonstrating on me'], ['sdemo', 'Demonstrating myself'], ['instruct', 'Instructing'], ['adjd', 'Hands-on adjusting, directed and watched'], ['adja', 'Assisting with adjustments'], ['twohands', 'Two pairs of hands'], ['equip', 'Setting up and demonstrating equipment'], ['asanas', 'Teaching one or more \u0101sanas'], ['entire', 'Teaching entire classes under supervision'], ['prana', 'Teaching pr\u0101\u1e47\u0101y\u0101ma, observed'], ['plans', 'Talking through my mentor\u2019s lesson plans']];
+var STEPS = [['observe', 'Observing a class'], ['mirror', 'Mirroring'], ['mdemo', 'Mentor demonstrating on me'], ['sdemo', 'Demonstrating myself'], ['instruct', 'Instructing'], ['adjd', 'Hands-on adjusting, directed and watched'], ['adja', 'Assisting with adjustments'], ['twohands', 'Two pairs of hands'], ['equip', 'Setting up and demonstrating equipment'], ['asanas', 'Teaching one or more \u0101sanas'], ['entire', 'Teaching entire classes under supervision'], ['prana', 'Teaching pr\u0101\u1e47\u0101y\u0101ma, observed'], ['plans', 'Talking through my mentor\u2019s lesson plans'], ['practice', 'My own practice, classes and workshops'], ['studio', 'Studio shifts and volunteering']];
+var NONTRAIN = { practice: 1, studio: 1 };
 var ASSIGN = [['a1', '1. Eight Limbs of Yoga, with yamas and niyamas', '1000 to 2000 words'], ['a2', '2. A class plan for continuing beginners', 'A 1\u00bd hour class'], ['a3', '3. \u015ava\u015bana and supine Ujj\u0101yi and Viloma pr\u0101\u1e47\u0101y\u0101ma', '1000 to 2000 words'], ['a4', '4. Teaching pr\u0101\u1e47\u0101y\u0101ma to a peer group', 'Practical, after at least 6 months observing pr\u0101\u1e47\u0101y\u0101ma and passing 3']];
 var ASTAT = ['Not started', 'Drafting', 'Submitted', 'Passed'];
 var CHECKS = [['m1', 'Module 1'], ['m2', 'Module 2'], ['m3', 'Module 3'], ['m4', 'Module 4'], ['m5', 'Module 5'], ['m6', 'Module 6'], ['m7', 'Module 7'], ['rq', 'Revision questionnaire'], ['fa', 'First Aid certificate'], ['c1', 'Several entire \u0101sana classes taught'], ['c2', 'Safe \u015a\u012brsh\u0101sana with beginners'], ['c3', 'Safe Sarv\u0101\u1e45g\u0101sana with beginners'], ['c4', 'Several pr\u0101\u1e47\u0101y\u0101ma sessions taught']];
@@ -856,7 +857,7 @@ function newQ(t) { return { date: ldate(), step: '', mins: 90, cls: '', teacher:
 function trTotals(t) {
   var by = {}, st = {};
   STEPS.forEach(function (s) { by[s[0]] = { n: 0, m: 0 }; }); STAGES.forEach(function (s) { st[s[0]] = { n: 0, m: 0 }; });
-  t.sessions.forEach(function (e) { if (!e.finishedOnly && by[e.step]) { by[e.step].n++; by[e.step].m += +e.mins || 0; } if (st[e.stage]) { st[e.stage].n++; st[e.stage].m += +e.mins || 0; } });
+  t.sessions.forEach(function (e) { if (!e.finishedOnly && by[e.step]) { by[e.step].n++; by[e.step].m += +e.mins || 0; } if (st[e.stage] && !NONTRAIN[e.step]) { st[e.stage].n++; st[e.stage].m += +e.mins || 0; } });
   return { by: by, st: st };
 }
 function monthsSince(s) { return Math.max(0, (dn(ldate()) - dn(s)) / 30.4); }
@@ -865,7 +866,7 @@ function trConcerns(t) {
   t.sessions.forEach(function (e) {
     if (e.flag === 'me') out.push({ k: 'Flagged by me', s: longDate(e.date) + ', ' + stepLabel(e.step) });
     if (e.flag === 'mentor') out.push({ k: 'Mentor raised', s: longDate(e.date) + ', ' + stepLabel(e.step) });
-    if (!e.reflect && td - dn(e.date) > 7) out.push({ k: 'Needs reflection', s: longDate(e.date) + ', ' + stepLabel(e.step) + ' (over a week ago)' });
+    if (!e.reflect && !e.hist && td - dn(e.date) > 7) out.push({ k: 'Needs reflection', s: longDate(e.date) + ', ' + stepLabel(e.step) + ' (over a week ago)' });
   });
   if (t.sessions.length) { var last = t.sessions.reduce(function (a, e) { return e.date > a ? e.date : a; }, ''); if (td - dn(last) > 21) out.push({ k: 'Quiet spell', s: 'Nothing logged since ' + longDate(last) }); }
   var cur = STAGES[t.stage][0], sd = t.starts[cur]; if (sd && monthsSince(sd) > 6.5) out.push({ k: 'Past six months', s: stageLabel(cur) + ' began ' + longDate(sd) });
@@ -874,7 +875,7 @@ function trConcerns(t) {
 function trNudge() {
   if (!isTrainee()) return [];
   var t = getTr(), td = ldate();
-  return t.sessions.filter(function (e) { return e.remind && !e.reflect && e.date < td; });
+  return t.sessions.filter(function (e) { return e.remind && !e.reflect && !e.hist && e.date < td; });
 }
 function nudgeBanner() {
   var n = trNudge(); if (!n.length) return '';
@@ -915,13 +916,14 @@ function vTraining() {
   if (!S.tq) S.tq = newQ();
   var out = nudgeBanner().replace('<div class="sec" style="padding-top:12px">', '<div style="padding-top:0">') ;
   var all = 0; STAGES.forEach(function (s) { all += tot.st[s[0]].m; });
+  var own = tot.by.practice.m + tot.by.studio.m;
   out += '<div class="card hero" style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow" style="color:var(--onnavy2)">Where you are</div><h2 style="color:var(--onnavy)">Stage ' + (t.stage + 1) + ' of 4: ' + esc(cur[1]) + '</h2>' +
     '<div style="color:var(--onnavy2);font-size:14px">' + (sd ? 'Began ' + esc(longDate(sd)) + ', month ' + Math.min(6, Math.floor(mo) + 1) + ' of 6' : 'Set the day you began this stage') + '</div>' +
     '<div class="bar"><i style="width:' + Math.min(100, Math.round(mo / 6 * 100)) + '%"></i></div>' +
-    '<div style="color:var(--onnavy);font-size:14px">' + tot.st[cur[0]].n + ' sessions, about ' + hrs(tot.st[cur[0]].m) + ' h in this stage. ' + hrs(all) + ' h in all.</div>' +
+    '<div style="color:var(--onnavy);font-size:14px">' + tot.st[cur[0]].n + ' sessions, about ' + hrs(tot.st[cur[0]].m) + ' h in this stage. ' + hrs(all) + ' h in all' + (own ? ', plus ' + hrs(own) + ' h of your own practice and studio time' : '') + '.</div>' +
     '<div class="row">' + (sd ? '' : '<button class="btn" data-act="trstart">Began today</button>') + (t.stage < 3 ? '<button class="btn ghost" data-act="trnext">' + (S.trArm === 'next' ? 'Tap again to move on' : 'Move to next stage') + '</button>' : '') + '</div></div>';
   out += quickForm();
-  var todo = t.sessions.filter(function (e) { return !e.reflect; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  var todo = t.sessions.filter(function (e) { return !e.reflect && !e.hist; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
   out += '<div class="eyebrow" style="margin-top:6px">To finish' + (todo.length ? ' \u00b7 ' + todo.length : '') + '</div>';
   out += todo.length ? '<div class="list">' + todo.map(function (e) { return '<div class="li"><div class="t"><div class="n">' + esc(stepLabel(e.step)) + '</div><div class="s">' + esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min' + (e.cls ? ' \u00b7 ' + esc(e.cls) : '') + '</div></div><button class="pill" data-act="tqedit" data-id="' + esc(e.id) + '">Finish this one</button></div>'; }).join('') + '</div>' : '<div class="small">Nothing waiting. Sessions without a reflection will show here.</div>';
   out += '<div class="eyebrow" style="margin-top:10px">Teaching steps, each tracked separately</div><div class="list">' + STEPS.map(function (s) { var x = tot.by[s[0]]; return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(s[1]) + '</div></div><span class="pill' + (x.n ? ' fill' : '') + '">' + x.n + ' \u00b7 ' + hrs(x.m) + ' h</span></div>'; }).join('') + '</div>';
@@ -1140,13 +1142,13 @@ function importLog(file) {
   r.onload = function () {
     try {
       var d = JSON.parse(r.result), inc = (d && d.log) || [], cur = getLog(), seen = {}; cur.forEach(function (x) { seen[x.id] = 1; });
-      var add = 0; inc.forEach(function (x) { if (x && x.id && x.date && !seen[x.id]) { x.share = false; x.sent = false; cur.push(x); add++; } });
+      var add = 0, tadd = 0; inc.forEach(function (x) { if (x && x.id && x.date && !seen[x.id]) { x.share = false; x.sent = false; cur.push(x); add++; } });
       cur.sort(function (a, b) { return a.when < b.when ? -1 : 1; }); setLog(cur);
       var ji = (d && Array.isArray(d.journal)) ? d.journal : [], jc = getJr(), jseen = {}, jadd = 0; jc.forEach(function (x) { jseen[x.id] = 1; });
       ji.forEach(function (x) { if (x && x.id && x.date && typeof x.text === 'string' && x.text.trim() && !jseen[x.id]) { jc.push({ id: String(x.id), date: String(x.date), when: String(x.when || x.date), kind: ['thought', 'reading', 'free'].indexOf(x.kind) > -1 ? x.kind : 'free', prompt: String(x.prompt || '').slice(0, 300), ref: String(x.ref || ''), text: x.text.slice(0, 5000) }); jadd++; } });
       if (jadd) setJr(jc);
-      if (d && d.train && typeof d.train === 'object' && Array.isArray(d.train.sessions)) { var tc = getTr(), tseen = {}; tc.sessions.forEach(function (x) { tseen[x.id] = 1; }); d.train.sessions.forEach(function (x) { if (x && x.id && x.date && x.step && !tseen[x.id]) { x.sent = false; tc.sessions.push(x); } }); ['starts', 'items', 'ticks'].forEach(function (k) { if (d.train[k] && typeof d.train[k] === 'object') Object.keys(d.train[k]).forEach(function (kk) { if (tc[k][kk] === undefined) tc[k][kk] = d.train[k][kk]; }); }); if (typeof d.train.stage === 'number' && !tc.sessions.length) tc.stage = d.train.stage; setTr(tc); }
-      toast(add + (add === 1 ? ' practice' : ' practices') + (jadd ? ' and ' + jadd + (jadd === 1 ? ' journal entry' : ' journal entries') : '') + ' restored'); render();
+      if (d && d.train && typeof d.train === 'object' && Array.isArray(d.train.sessions)) { var tc = getTr(), tseen = {}, had = tc.sessions.length; tc.sessions.forEach(function (x) { tseen[x.id] = 1; }); d.train.sessions.forEach(function (x) { if (x && x.id && x.date && x.step && !tseen[x.id]) { if (!x.hist) x.sent = false; tc.sessions.push(x); tadd++; } }); ['starts', 'items', 'ticks'].forEach(function (k) { if (d.train[k] && typeof d.train[k] === 'object') Object.keys(d.train[k]).forEach(function (kk) { if (tc[k][kk] === undefined) tc[k][kk] = d.train[k][kk]; }); }); if (typeof d.train.stage === 'number' && !had) tc.stage = d.train.stage; setTr(tc); }
+      toast((add || !tadd ? add + (add === 1 ? ' practice' : ' practices') : '') + (tadd ? (add ? ', ' : '') + tadd + ' training sessions' : '') + (jadd ? ' and ' + jadd + (jadd === 1 ? ' journal entry' : ' journal entries') : '') + ' restored'); render();
     } catch (e) { toast('That file could not be read'); }
   };
   r.readAsText(file);
