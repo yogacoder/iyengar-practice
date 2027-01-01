@@ -123,7 +123,7 @@ h1{margin:6px 0 4px;font-family:Lora,Georgia,serif;font-weight:400;font-size:38p
 <script>
 var CFG = {
   backend: 'https://script.google.com/macros/s/AKfycbz--Ilg6KJ3cwdhBE9gWd3TM18lkuouNh03i_aEB00pVcqvofxkIovhpOZpyfrtI2PQ/exec',
-  version: '1.2.2'
+  version: '1.2.3'
 };
 var KEYNAME = 'ivt-key-v1';
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -230,6 +230,26 @@ function mentorPanel(side, r){
     var ss = t.sessions, by = {}, st = {}, all = 0;
     T_STEPS.forEach(function (n) { by[n] = { n: 0, m: 0 }; }); T_STAGES.forEach(function (n) { st[n] = { n: 0, m: 0 }; });
     ss.forEach(function (e) { if (by[e.step]) { by[e.step].n++; by[e.step].m += e.minutes; } if (st[e.stage] && !T_NON[e.step]) { st[e.stage].n++; st[e.stage].m += e.minutes; } if (!T_NON[e.step]) all += e.minutes; });
+    var now = new Date(), iso = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+    var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+    var two = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 14);
+    side.appendChild(h('div', 'lab', 'Last two weeks'));
+    var recent = ss.filter(function (e) { return e.date >= iso(two) && e.date <= iso(now); }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    if (!recent.length) side.appendChild(h('div', 'meta', 'Nothing in the last two weeks.'));
+    recent.forEach(function (e) { var d = h('div', 'ent' + (e.flag ? ' talk' : '')); d.appendChild(h('div', 't', dayName(e.date) + ' ' + fmtDate(e.date) + ' \u00b7 ' + e.minutes + ' min \u00b7 ' + e.step)); if (e.cls) d.appendChild(h('div', 'n', e.cls)); side.appendChild(d); });
+    side.appendChild(h('div', 'lab', 'Eight weeks \u00b7 training sessions'));
+    var wk = [], mxw = 1;
+    for (var i = 7; i >= 0; i--) {
+      var a = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - i * 7), b2 = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6);
+      var inw = ss.filter(function (e) { return e.date >= iso(a) && e.date <= iso(b2); });
+      var mm = inw.reduce(function (s, e) { return s + e.minutes; }, 0);
+      wk.push({ n: inw.length, m: mm }); if (inw.length > mxw) mxw = inw.length;
+    }
+    var trd = h('div', 'trend');
+    wk.forEach(function (w) { var c = h('div', 'bar'); c.title = w.n + ' sessions, about ' + hrsT(w.m) + ' h'; c.appendChild(h('b', '', w.n ? hrsT(w.m) : '')); var bar = h('i', w.n ? '' : 'zero'); bar.style.height = Math.max(2, Math.round(w.n / mxw * 62)) + 'px'; c.appendChild(bar); trd.appendChild(c); });
+    side.appendChild(trd);
+    var axx = h('div', 'axis'); axx.appendChild(h('span', '', '8 weeks ago')); axx.appendChild(h('span', '', 'This week')); side.appendChild(axx);
+    side.appendChild(h('div', 'meta', 'Bar height is training sessions in the week, counting classes, practice and studio time. The number above is the hours.'));
     side.appendChild(h('div', 'lab', 'Training \u00b7 ' + ss.length + (ss.length === 1 ? ' session' : ' sessions') + ' \u00b7 about ' + hrsT(all) + ' h'));
     T_STAGES.forEach(function (n) { var d = h('div', 'ent'); d.appendChild(h('div', 't', n)); d.appendChild(h('div', 'n', st[n].n + ' sessions \u00b7 about ' + hrsT(st[n].m) + ' h')); side.appendChild(d); });
     side.appendChild(h('div', 'lab', 'Teaching steps'));
@@ -261,6 +281,7 @@ function openStudent(r){
     if (selected !== r.code) return;
     if (!s.ok) { box.textContent = s.error === 'auth' ? 'The key was not accepted.' : 'Could not load this student.'; return; }
     box.remove();
+    if (r.plan === 'Trainee') { mentorPanel(side, r); return; }
     side.appendChild(h('div', 'lab', 'Last two weeks'));
     if (!s.entries.length) side.appendChild(h('div', 'meta', 'No practices in the last two weeks.'));
     s.entries.slice().reverse().forEach(function (e) {
