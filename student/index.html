@@ -161,7 +161,7 @@ var CFG = {
   email: 'iyengarnorwich@proton.me',
   phoneShow: '07888 655342',
   whatsapp: '447888655342',
-  version: '1.6.2'
+  version: '1.7'
 };
 
 /* ---------- Poses (built in, so the app opens before the sheet loads) ---------- */
@@ -260,7 +260,7 @@ var Backend = {
   },
   hello: function (code) { return this.call_({ action: 'hello', code: code }); },
   trainEntry: function (code, e) {
-    return this.call_({ action: 'train', code: code, entryId: e.id, date: e.date, stage: stageLabel(e.stage), step: stepLabel(e.step), minutes: e.mins, cls: e.cls, teacher: e.teacher, poses: (e.poses || []).map(pname).join('; '), reflect: e.reflect, debrief: e.debrief, feedback: e.feedback, flag: e.flag, finished: e.hist ? 'hist' : !!e.reflect });
+    return this.call_({ action: 'train', code: code, entryId: e.id, date: e.date, stage: stageLabel(e.stage), step: stepLabel(e.step), acts: actsOf(e).join(';'), est: !!e.est, minutes: e.mins, cls: e.cls, teacher: e.teacher, poses: (e.poses || []).map(pname).join('; '), reflect: e.reflect, debrief: e.debrief, feedback: e.feedback, flag: e.flag, finished: e.hist ? 'hist' : !!e.reflect });
   },
   logEntry: function (code, e) {
     return this.call_({ action: 'log', code: code, entryId: e.id, date: e.date, minutes: e.mins, feel: e.attended ? undefined : e.feel, attended: e.attended ? true : undefined, talk: !!e.talk,
@@ -851,22 +851,26 @@ function isTrainee() { return !!((S.id && /trainee/i.test(S.id.plan || '')) || q
 function getTr() { var t = lsGet(K.tr, null); if (!t || typeof t !== 'object') t = {}; if (!Array.isArray(t.sessions)) t.sessions = []; if (typeof t.stage !== 'number') t.stage = 0; if (!t.starts) t.starts = {}; if (!t.items) t.items = {}; if (!t.ticks) t.ticks = {}; return t; }
 function setTr(t) { lsSet(K.tr, t); }
 function stepLabel(k) { var r = STEPS.filter(function (s) { return s[0] === k; })[0]; return r ? r[1] : k; }
+var MSTEPS = STEPS.slice(0, 13);
+function actsOf(e) { var a = Array.isArray(e.acts) && e.acts.length ? e.acts : [e.step]; return a.filter(function (k, i) { return k && a.indexOf(k) === i; }); }
+function sessLabel(e) { var a = actsOf(e); return stepLabel(e.step) + (a.length > 1 ? ' + ' + (a.length - 1) + ' more' : ''); }
+function isTrainSess(e) { return !NONTRAIN[e.step] || actsOf(e).indexOf('plans') > -1; }
 function stageLabel(k) { var r = STAGES.filter(function (s) { return s[0] === k; })[0]; return r ? r[1] : k; }
 function hrs(m) { return (Math.round(m / 6) / 10).toString().replace(/\.0$/, ''); }
-function newQ(t) { return { date: ldate(), step: '', mins: 90, cls: '', teacher: '', poses: [], reflect: '', debrief: '', feedback: '', flag: '', share: true, remind: true, open: '', ps: '', id: '' }; }
+function newQ(t) { return { date: ldate(), step: '', acts: [], est: false, oacts: '', mins: 90, cls: '', teacher: '', poses: [], reflect: '', debrief: '', feedback: '', flag: '', share: true, remind: true, open: '', ps: '', id: '' }; }
 function trTotals(t) {
   var by = {}, st = {};
   STEPS.forEach(function (s) { by[s[0]] = { n: 0, m: 0 }; }); STAGES.forEach(function (s) { st[s[0]] = { n: 0, m: 0 }; });
-  t.sessions.forEach(function (e) { if (!e.finishedOnly && by[e.step]) { by[e.step].n++; by[e.step].m += +e.mins || 0; } if (st[e.stage] && !NONTRAIN[e.step]) { st[e.stage].n++; st[e.stage].m += +e.mins || 0; } });
+  t.sessions.forEach(function (e) { if (by[e.step]) by[e.step].m += +e.mins || 0; actsOf(e).forEach(function (k) { if (by[k]) { by[k].n++; if (!by[k].f || e.date < by[k].f) by[k].f = e.date; if (!by[k].l || e.date > by[k].l) by[k].l = e.date; } }); if (st[e.stage] && !NONTRAIN[e.step]) { st[e.stage].n++; st[e.stage].m += +e.mins || 0; } });
   return { by: by, st: st };
 }
 function monthsSince(s) { return Math.max(0, (dn(ldate()) - dn(s)) / 30.4); }
 function trConcerns(t) {
   var out = [], td = dn(ldate());
   t.sessions.forEach(function (e) {
-    if (e.flag === 'me') out.push({ k: 'Flagged by me', s: longDate(e.date) + ', ' + stepLabel(e.step) });
-    if (e.flag === 'mentor') out.push({ k: 'Mentor raised', s: longDate(e.date) + ', ' + stepLabel(e.step) });
-    if (!e.reflect && !e.hist && td - dn(e.date) > 7) out.push({ k: 'Needs reflection', s: longDate(e.date) + ', ' + stepLabel(e.step) + ' (over a week ago)' });
+    if (e.flag === 'me') out.push({ k: 'Flagged by me', s: longDate(e.date) + ', ' + sessLabel(e) });
+    if (e.flag === 'mentor') out.push({ k: 'Mentor raised', s: longDate(e.date) + ', ' + sessLabel(e) });
+    if (!e.reflect && !e.hist && td - dn(e.date) > 7) out.push({ k: 'Needs reflection', s: longDate(e.date) + ', ' + sessLabel(e) + ' (over a week ago)' });
   });
   if (t.sessions.length) { var last = t.sessions.reduce(function (a, e) { return e.date > a ? e.date : a; }, ''); if (td - dn(last) > 21) out.push({ k: 'Quiet spell', s: 'Nothing logged since ' + longDate(last) }); }
   var cur = STAGES[t.stage][0], sd = t.starts[cur]; if (sd && monthsSince(sd) > 6.5) out.push({ k: 'Past six months', s: stageLabel(cur) + ' began ' + longDate(sd) });
@@ -891,7 +895,7 @@ function quickForm() {
   var q = S.tq, t = getTr(), editing = !!q.id;
   var out = '<div class="card" style="display:flex;flex-direction:column;gap:12px"><div class="eyebrow">' + (editing ? 'Finish this session' : 'Log a session') + '</div>' +
     '<div><label class="f" for="tq-date">Date</label><input type="date" id="tq-date" value="' + esc(q.date) + '" max="' + ldate() + '"></div>' +
-    '<div><div class="eyebrow" style="margin-bottom:6px">What I did</div><div class="chips">' + STEPS.map(function (s) { return '<button class="chip' + (q.step === s[0] ? ' on' : '') + '" data-act="tqstep" data-k="' + s[0] + '" aria-pressed="' + (q.step === s[0]) + '">' + esc(s[1]) + '</button>'; }).join('') + '</div></div>' +
+    '<div><div class="eyebrow" style="margin-bottom:6px">What I did</div><div class="small" style="margin-bottom:8px">Tick everything that applied. The first one is the main one. Minutes are for the whole session.</div><div class="chips">' + STEPS.map(function (s) { var on = q.acts.indexOf(s[0]) > -1; return '<button class="chip' + (on ? ' on' : '') + '" data-act="tqstep" data-k="' + s[0] + '" aria-pressed="' + on + '">' + esc(s[1]) + '</button>'; }).join('') + '</div></div>' +
     '<div><label class="f" for="tq-mins">Minutes</label><input type="text" inputmode="numeric" id="tq-mins" value="' + esc(q.mins) + '"></div>' +
     '<div><label class="f" for="tq-cls">Class</label><input type="text" id="tq-cls" maxlength="80" value="' + esc(q.cls) + '" placeholder="For example, Tuesday evening level 1"></div>' +
     '<div><label class="f" for="tq-teacher">Teacher</label><input type="text" id="tq-teacher" maxlength="60" value="' + esc(q.teacher) + '"></div>' +
@@ -911,6 +915,22 @@ function quickForm() {
     '<button class="btn" data-act="tqsave">' + (editing ? 'Save changes' : 'Save session') + '</button>' + (editing ? '<button class="link" data-act="tqcancel" style="color:var(--mid)">Cancel</button>' : '') + '</div>';
   return out;
 }
+function shortMY(d) { var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return d ? m[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) : ''; }
+function stepHeat(t) {
+  var ss = t.sessions.filter(isTrainSess); if (!ss.length) return '';
+  var first = ss.reduce(function (a, e) { return e.date < a ? e.date : a; }, '9999'), mo = [], y = +first.slice(0, 4), m = +first.slice(5, 7), td = ldate(), ey = +td.slice(0, 4), em = +td.slice(5, 7);
+  while (y < ey || (y === ey && m <= em)) { mo.push(y + '-' + (m < 10 ? '0' : '') + m); m++; if (m > 12) { m = 1; y++; } }
+  var N = {}, C = {}; mo.forEach(function (k) { N[k] = 0; });
+  MSTEPS.forEach(function (s) { C[s[0]] = {}; });
+  ss.forEach(function (e) { var k = e.date.slice(0, 7); if (N[k] === undefined) return; N[k]++; actsOf(e).forEach(function (a) { if (C[a]) C[a][k] = (C[a][k] || 0) + 1; }); });
+  var h = '<div class="eyebrow" style="margin-top:10px">Steps over time</div><div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="small">Each square is a month. Darker means more of that month\u2019s sessions included the step.</div>';
+  MSTEPS.forEach(function (s) {
+    h += '<div><div class="small" style="margin-bottom:2px">' + esc(s[1]) + '</div><div style="display:flex;gap:2px" role="img" aria-label="' + esc(s[1]) + ' by month">';
+    mo.forEach(function (k) { var v = N[k] ? (C[s[0]][k] || 0) / N[k] : null; h += v === null ? '<div style="flex:1;height:14px"></div>' : v === 0 ? '<div style="flex:1;height:14px;border-radius:2px;background:var(--rule)"></div>' : '<div style="flex:1;height:14px;border-radius:2px;background:var(--sel);opacity:' + (0.25 + 0.75 * Math.min(1, v)).toFixed(2) + '"></div>'; });
+    h += '</div></div>';
+  });
+  return h + '<div class="small">' + esc(shortMY(first)) + ' to ' + esc(shortMY(td)) + '. Grey means none that month.</div></div>';
+}
 function vTraining() {
   var t = getTr(), tot = trTotals(t), cur = STAGES[t.stage], sd = t.starts[cur[0]], mo = sd ? monthsSince(sd) : 0;
   if (!S.tq) S.tq = newQ();
@@ -925,10 +945,10 @@ function vTraining() {
   out += quickForm();
   var todo = t.sessions.filter(function (e) { return !e.reflect && !e.hist; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
   out += '<div class="eyebrow" style="margin-top:6px">To finish' + (todo.length ? ' \u00b7 ' + todo.length : '') + '</div>';
-  out += todo.length ? '<div class="list">' + todo.map(function (e) { return '<div class="li"><div class="t"><div class="n">' + esc(stepLabel(e.step)) + '</div><div class="s">' + esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min' + (e.cls ? ' \u00b7 ' + esc(e.cls) : '') + '</div></div><button class="pill" data-act="tqedit" data-id="' + esc(e.id) + '">Finish this one</button></div>'; }).join('') + '</div>' : '<div class="small">Nothing waiting. Sessions without a reflection will show here.</div>';
-  out += '<div class="eyebrow" style="margin-top:10px">Teaching steps, each tracked separately</div><div class="list">' + STEPS.map(function (s) { var x = tot.by[s[0]]; return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(s[1]) + '</div></div><span class="pill' + (x.n ? ' fill' : '') + '">' + x.n + ' \u00b7 ' + hrs(x.m) + ' h</span></div>'; }).join('') + '</div>';
+  out += todo.length ? '<div class="list">' + todo.map(function (e) { return '<div class="li"><div class="t"><div class="n">' + esc(sessLabel(e)) + '</div><div class="s">' + esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min' + (e.cls ? ' \u00b7 ' + esc(e.cls) : '') + '</div></div><button class="pill" data-act="tqedit" data-id="' + esc(e.id) + '">Finish this one</button></div>'; }).join('') + '</div>' : '<div class="small">Nothing waiting. Sessions without a reflection will show here.</div>';
+  out += '<div class="eyebrow" style="margin-top:10px">Teaching steps, each tracked separately</div><div class="list">' + STEPS.map(function (s) { var x = tot.by[s[0]]; return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(s[1]) + '</div>' + (x.n ? '<div class="s">First ' + esc(shortMY(x.f)) + ' \u00b7 last ' + esc(shortMY(x.l)) + '</div>' : '') + '</div><span class="pill' + (x.n ? ' fill' : '') + '">' + x.n + (x.n === 1 ? ' session' : ' sessions') + '</span></div>'; }).join('') + '</div>' + stepHeat(t);
   var rec = t.sessions.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.when < b.when ? 1 : -1); }).slice(0, 8);
-  if (rec.length) out += '<div class="eyebrow" style="margin-top:10px">Recent sessions</div><div class="list">' + rec.map(function (e) { return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(stepLabel(e.step)) + '</div><div class="s">' + esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min \u00b7 ' + esc(stageLabel(e.stage)) + (e.poses && e.poses.length ? ' \u00b7 ' + e.poses.length + ' poses' : '') + '</div></div><span class="pill">' + (e.share ? (e.sent === true ? 'Sent' : e.sent === 'rejected' ? 'Not sent' : 'Waiting') : 'Phone only') + '</span></div>'; }).join('') + '</div>';
+  if (rec.length) out += '<div class="eyebrow" style="margin-top:10px">Recent sessions</div><div class="list">' + rec.map(function (e) { return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(sessLabel(e)) + '</div><div class="s">' + esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min \u00b7 ' + esc(stageLabel(e.stage)) + (e.poses && e.poses.length ? ' \u00b7 ' + e.poses.length + ' poses' : '') + '</div></div><span class="pill">' + (e.share ? (e.sent === true ? 'Sent' : e.sent === 'rejected' ? 'Not sent' : 'Waiting') : 'Phone only') + '</span></div>'; }).join('') + '</div>';
   var cn = trConcerns(t);
   out += '<div class="eyebrow" style="margin-top:10px">Areas of concern</div>' + (cn.length ? '<div class="list">' + cn.map(function (c) { return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(c.k) + '</div><div class="s">' + esc(c.s) + '</div></div></div>'; }).join('') + '</div>' : '<div class="small">Nothing flagged.</div>');
   out += '<div class="eyebrow" style="margin-top:10px">Written work and practical</div><div class="list">' + ASSIGN.map(function (a) { var st = t.items[a[0]] || 0; return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(a[1]) + '</div><div class="s">' + esc(a[2]) + '</div></div><button class="pill' + (st >= 2 ? ' fill' : '') + '" data-act="tritem" data-k="' + a[0] + '">' + ASTAT[st] + '</button></div>'; }).join('') + '</div>';
@@ -939,12 +959,12 @@ function vTraining() {
 }
 function saveTq() {
   var q = S.tq, t = getTr();
-  if (!q.step) { toast('Choose what you did first'); return; }
+  if (!q.acts.length) { toast('Tick at least one thing you did'); return; }
   var mins = Math.round(+String(q.mins).replace(/[^0-9.]/g, '')); if (!(mins >= 1 && mins <= 600)) { toast('Please enter minutes between 1 and 600'); return; }
   var td = ldate(), lo = isoFromDn(dn(td) - 30); if (!/^\d{4}-\d{2}-\d{2}$/.test(q.date) || q.date > td || q.date < lo) { toast('Please choose a date from the last 30 days'); return; }
   var e = q.id ? t.sessions.filter(function (x) { return x.id === q.id; })[0] : null, isNew = !e;
   if (!e) { e = { id: rid(), stage: STAGES[t.stage][0], when: new Date().toISOString() }; t.sessions.push(e); }
-  e.date = q.date; e.step = q.step; e.mins = mins; e.cls = q.cls.trim(); e.teacher = q.teacher.trim(); e.poses = q.poses.slice(); e.reflect = q.reflect.trim(); e.debrief = q.debrief.trim(); e.feedback = q.feedback.trim(); e.flag = q.flag; e.share = !!q.share; e.remind = !!q.remind; e.sent = false;
+  e.date = q.date; e.acts = q.acts.slice(); e.step = e.acts[0]; e.est = !!q.est && q.acts.join(';') === q.oacts; e.mins = mins; e.cls = q.cls.trim(); e.teacher = q.teacher.trim(); e.poses = q.poses.slice(); e.reflect = q.reflect.trim(); e.debrief = q.debrief.trim(); e.feedback = q.feedback.trim(); e.flag = q.flag; e.share = !!q.share; e.remind = !!q.remind; e.sent = false;
   setTr(t); S.tq = newQ(); toast(isNew ? 'Session saved' : 'Changes saved'); render(); flush();
 }
 function flushTrain() {
@@ -1102,7 +1122,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'export') exportLog();
   else if (a === 'trgo') { S.view = 'log'; S.logTab = 'training'; render(); window.scrollTo(0, 0); }
   else if (a === 'tqopen') { var kk = b.getAttribute('data-k'); S.tq.open = S.tq.open === kk ? '' : kk; render(); }
-  else if (a === 'tqstep') { S.tq.step = b.getAttribute('data-k'); render(); }
+  else if (a === 'tqstep') { var sk = b.getAttribute('data-k'), ix = S.tq.acts.indexOf(sk); if (ix > -1) S.tq.acts.splice(ix, 1); else S.tq.acts.push(sk); S.tq.step = S.tq.acts[0] || ''; render(); }
   else if (a === 'tqremind') { S.tq.remind = !S.tq.remind; render(); }
   else if (a === 'tqshare') { S.tq.share = !S.tq.share; render(); }
   else if (a === 'tqflag') { var fk = b.getAttribute('data-k'); S.tq.flag = S.tq.flag === fk ? '' : fk; render(); }
@@ -1110,7 +1130,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'tqunpose') { var up = +b.getAttribute('data-id'); S.tq.poses = S.tq.poses.filter(function (x) { return x !== up; }); render(); }
   else if (a === 'tqsave') saveTq();
   else if (a === 'tqcancel') { S.tq = newQ(); render(); }
-  else if (a === 'tqedit') { var et = getTr().sessions.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]; if (et) { S.tq = { date: et.date, step: et.step, mins: et.mins, cls: et.cls || '', teacher: et.teacher || '', poses: (et.poses || []).slice(), reflect: et.reflect || '', debrief: et.debrief || '', feedback: et.feedback || '', flag: et.flag || '', share: et.share !== false, remind: !!et.remind, open: 'reflect', ps: '', id: et.id }; render(); window.scrollTo(0, 0); } }
+  else if (a === 'tqedit') { var et = getTr().sessions.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]; if (et) { S.tq = { date: et.date, step: et.step, acts: actsOf(et), est: !!et.est, oacts: actsOf(et).join(';'), mins: et.mins, cls: et.cls || '', teacher: et.teacher || '', poses: (et.poses || []).slice(), reflect: et.reflect || '', debrief: et.debrief || '', feedback: et.feedback || '', flag: et.flag || '', share: et.share !== false, remind: !!et.remind, open: 'reflect', ps: '', id: et.id }; render(); window.scrollTo(0, 0); } }
   else if (a === 'trstart') { var t1 = getTr(); t1.starts[STAGES[t1.stage][0]] = ldate(); setTr(t1); render(); }
   else if (a === 'trnext') { if (S.trArm !== 'next') { S.trArm = 'next'; render(); } else { var t2 = getTr(); if (t2.stage < 3) { t2.stage++; t2.starts[STAGES[t2.stage][0]] = ldate(); setTr(t2); } S.trArm = null; render(); } }
   else if (a === 'tritem') { var t3 = getTr(), ik = b.getAttribute('data-k'); t3.items[ik] = ((t3.items[ik] || 0) + 1) % ASTAT.length; setTr(t3); render(); }
@@ -1147,7 +1167,7 @@ function importLog(file) {
       var ji = (d && Array.isArray(d.journal)) ? d.journal : [], jc = getJr(), jseen = {}, jadd = 0; jc.forEach(function (x) { jseen[x.id] = 1; });
       ji.forEach(function (x) { if (x && x.id && x.date && typeof x.text === 'string' && x.text.trim() && !jseen[x.id]) { jc.push({ id: String(x.id), date: String(x.date), when: String(x.when || x.date), kind: ['thought', 'reading', 'free'].indexOf(x.kind) > -1 ? x.kind : 'free', prompt: String(x.prompt || '').slice(0, 300), ref: String(x.ref || ''), text: x.text.slice(0, 5000) }); jadd++; } });
       if (jadd) setJr(jc);
-      if (d && d.train && typeof d.train === 'object' && Array.isArray(d.train.sessions)) { var tc = getTr(), tseen = {}, had = tc.sessions.length; tc.sessions.forEach(function (x) { tseen[x.id] = 1; }); d.train.sessions.forEach(function (x) { if (x && x.id && x.date && x.step && !tseen[x.id]) { if (!x.hist) x.sent = false; tc.sessions.push(x); tadd++; } }); ['starts', 'items', 'ticks'].forEach(function (k) { if (d.train[k] && typeof d.train[k] === 'object') Object.keys(d.train[k]).forEach(function (kk) { if (tc[k][kk] === undefined) tc[k][kk] = d.train[k][kk]; }); }); if (typeof d.train.stage === 'number' && !had) tc.stage = d.train.stage; setTr(tc); }
+      if (d && d.train && typeof d.train === 'object' && Array.isArray(d.train.sessions)) { var tc = getTr(), tseen = {}, had = tc.sessions.length; tc.sessions.forEach(function (x) { tseen[x.id] = 1; }); d.train.sessions.forEach(function (x) { if (x && x.id && x.date && x.step && !tseen[x.id]) { if (!x.hist) x.sent = false; x.acts = actsOf(x).filter(function (k) { return STEPS.some(function (z) { return z[0] === k; }); }); if (!x.acts.length) x.acts = [x.step]; tc.sessions.push(x); tadd++; } }); ['starts', 'items', 'ticks'].forEach(function (k) { if (d.train[k] && typeof d.train[k] === 'object') Object.keys(d.train[k]).forEach(function (kk) { if (tc[k][kk] === undefined) tc[k][kk] = d.train[k][kk]; }); }); if (typeof d.train.stage === 'number' && !had) tc.stage = d.train.stage; setTr(tc); }
       toast((add || !tadd ? add + (add === 1 ? ' practice' : ' practices') : '') + (tadd ? (add ? ', ' : '') + tadd + ' training sessions' : '') + (jadd ? ' and ' + jadd + (jadd === 1 ? ' journal entry' : ' journal entries') : '') + ' restored'); render();
     } catch (e) { toast('That file could not be read'); }
   };
