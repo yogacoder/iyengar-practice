@@ -123,7 +123,7 @@ h1{margin:6px 0 4px;font-family:Lora,Georgia,serif;font-weight:400;font-size:38p
 <script>
 var CFG = {
   backend: 'https://script.google.com/macros/s/AKfycbz--Ilg6KJ3cwdhBE9gWd3TM18lkuouNh03i_aEB00pVcqvofxkIovhpOZpyfrtI2PQ/exec',
-  version: '1.3'
+  version: '1.3.1'
 };
 var KEYNAME = 'ivt-key-v1';
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -274,11 +274,11 @@ function mentorPanel(side, r){
       });
       side.appendChild(h('div', 'meta', monY(fst) + ' to ' + monY(iso(now)) + '. Each square is a month; darker means more of that month\u2019s sessions included the step; grey means none.'));
     }
-    var flagged = ss.filter(function (e) { return e.flag; }), unfinished = ss.filter(function (e) { return !e.finished; });
+    var flagged = ss.filter(function (e) { return e.flag; }), unfinished = ss.filter(function (e) { return !e.finished && e.date >= iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)); });
     side.appendChild(h('div', 'lab', 'Areas of concern'));
     if (!flagged.length && !unfinished.length) side.appendChild(h('div', 'meta', 'Nothing flagged.'));
     flagged.forEach(function (e) { var d = h('div', 'ent talk'); d.appendChild(h('div', 't', (e.flag === 'mentor' ? 'Mentor raised' : 'Flagged by trainee') + ' \u00b7 ' + fmtDate(e.date))); d.appendChild(h('div', 'n', e.step)); side.appendChild(d); });
-    if (unfinished.length) side.appendChild(h('div', 'meta', unfinished.length + ' without a reflection yet.'));
+    if (unfinished.length) side.appendChild(h('div', 'meta', unfinished.length + ' from the last week still without a reflection.'));
     side.appendChild(h('div', 'lab', 'Recent sessions'));
     ss.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 10).forEach(function (e) {
       var d = h('div', 'ent'); d.appendChild(h('div', 't', fmtDate(e.date) + ' \u00b7 ' + e.minutes + ' min \u00b7 ' + e.stage));
