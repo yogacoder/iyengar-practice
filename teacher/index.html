@@ -123,7 +123,7 @@ h1{margin:6px 0 4px;font-family:Lora,Georgia,serif;font-weight:400;font-size:38p
 <script>
 var CFG = {
   backend: 'https://script.google.com/macros/s/AKfycbz--Ilg6KJ3cwdhBE9gWd3TM18lkuouNh03i_aEB00pVcqvofxkIovhpOZpyfrtI2PQ/exec',
-  version: '1.2.3'
+  version: '1.2.4'
 };
 var KEYNAME = 'ivt-key-v1';
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -276,6 +276,7 @@ function openStudent(r){
   side.appendChild(h('div', 'lab', 'Selected'));
   side.appendChild(h('h2', '', r.name));
   side.appendChild(h('div', 'meta', r.code + ' \u00b7 ' + r.plan + ' \u00b7 ' + r.sessions + (r.sessions === 1 ? ' practice' : ' practices') + ' this week' + (r.focus ? ' \u00b7 Focus: ' + r.focus : '')));
+  if (r.plan === 'Trainee') { mentorPanel(side, r); return; }
   var box = h('div', 'meta', 'Loading\u2026'); side.appendChild(box);
   call({ action: 'student', key: key(), code: r.code }).then(function (s) {
     if (selected !== r.code) return;
