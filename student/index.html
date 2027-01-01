@@ -161,7 +161,7 @@ var CFG = {
   email: 'iyengarnorwich@proton.me',
   phoneShow: '07888 655342',
   whatsapp: '447888655342',
-  version: '1.6'
+  version: '1.6.1'
 };
 
 /* ---------- Poses (built in, so the app opens before the sheet loads) ---------- */
@@ -642,7 +642,7 @@ function vSettings() {
     '<div class="small" style="margin-top:10px">To keep the app handy, add it to your Home Screen from your browser\'s share or menu button. That also stops your phone from clearing your log.</div></div>';
   out += '<div class="eyebrow" style="margin-top:14px">Your information</div><div class="card">' + CONSENT.replace('<p><b style="color:var(--ink);font-weight:500">Before you start</b></p>', '') +
     '<div class="row"><a class="btn ghost" href="mailto:' + esc(CFG.email) + '?subject=' + encodeURIComponent('Please delete my information') + '">Ask me to delete it</a><a class="btn ghost" href="https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent('Hello Vicky, please delete my information from the practice app.') + '" target="_blank" rel="noopener">WhatsApp me</a></div></div>';
-  out += '<button class="link" data-act="wipe" style="color:var(--mid)">Delete my practice log and journal from this phone</button><div class="small">Version ' + CFG.version + '</div></div><div style="height:40px"></div>';
+  out += '<button class="link" data-act="wipe" style="color:var(--mid)">Delete my practice log and journal from this phone</button><div class="small">Version ' + CFG.version + (S.sv ? ' \u00b7 script ' + esc(S.sv) : '') + '</div></div><div style="height:40px"></div>';
   return out;
 }
 
@@ -1006,7 +1006,7 @@ function startWithCode() {
   if (!/^VK-[A-Z0-9]{6}$/.test(code)) { S.welcomeErr = 'That code does not look right. It starts with VK- and has six more characters.'; render(); return; }
   if (!S.welcomeOk) { S.welcomeErr = 'Please tick the box to agree before you start.'; render(); return; }
   Backend.hello(code).then(function (r) {
-    if (r.ok) { S.id = { code: code, name: r.name, plan: r.plan, consent: ldate() }; lsSet(K.id, S.id); S.codeBad = false; S.view = 'home'; showPending(); render(); flush(); }
+    if (r.ok) { S.sv = r.v || 'older'; S.id = { code: code, name: r.name, plan: r.plan, consent: ldate() }; lsSet(K.id, S.id); S.codeBad = false; S.view = 'home'; showPending(); render(); flush(); }
     else if (r.error === 'code') { S.welcomeErr = 'I could not recognise that code. Please check it, or message me.'; render(); }
     else { S.welcomeErr = 'I could not check your code just now. Please try again in a minute, or message me.'; render(); }
   }).catch(function () { S.welcomeErr = 'I could not reach the server. Please check your connection and try again.'; render(); });
@@ -1179,7 +1179,7 @@ function showPending() {
 /* ---------- Start ---------- */
 if (S.id && S.id.code) {
   Backend.hello(S.id.code).then(function (r) {
-    if (r.ok) { S.id.name = r.name; S.id.plan = r.plan; lsSet(K.id, S.id); S.codeBad = false; flush(); } else if (r.error === 'code') S.codeBad = true;
+    if (r.ok) { S.id.name = r.name; S.id.plan = r.plan; lsSet(K.id, S.id); S.codeBad = false; S.sv = r.v || 'older'; flush(); } else if (r.error === 'code') S.codeBad = true;
     render();
   }).catch(function () { flush(); });
 }
