@@ -161,7 +161,7 @@ var CFG = {
   email: 'iyengarnorwich@proton.me',
   phoneShow: '07888 655342',
   whatsapp: '447888655342',
-  version: '1.7'
+  version: '1.8'
 };
 
 /* ---------- Poses (built in, so the app opens before the sheet loads) ---------- */
@@ -261,6 +261,9 @@ var Backend = {
   hello: function (code) { return this.call_({ action: 'hello', code: code }); },
   trainEntry: function (code, e) {
     return this.call_({ action: 'train', code: code, entryId: e.id, date: e.date, stage: stageLabel(e.stage), step: stepLabel(e.step), acts: actsOf(e).join(';'), est: !!e.est, minutes: e.mins, cls: e.cls, teacher: e.teacher, poses: (e.poses || []).map(pname).join('; '), reflect: e.reflect, debrief: e.debrief, feedback: e.feedback, flag: e.flag, finished: e.hist ? 'hist' : !!e.reflect });
+  },
+  progress: function (code, snap) {
+    return this.call_({ action: 'progress', code: code, stage: snap.stage, starts: snap.starts, items: snap.items, ticks: snap.ticks });
   },
   logEntry: function (code, e) {
     return this.call_({ action: 'log', code: code, entryId: e.id, date: e.date, minutes: e.mins, feel: e.attended ? undefined : e.feel, attended: e.attended ? true : undefined, talk: !!e.talk,
@@ -870,7 +873,6 @@ function trConcerns(t) {
   t.sessions.forEach(function (e) {
     if (e.flag === 'me') out.push({ k: 'Flagged by me', s: longDate(e.date) + ', ' + sessLabel(e) });
     if (e.flag === 'mentor') out.push({ k: 'Mentor raised', s: longDate(e.date) + ', ' + sessLabel(e) });
-    if (!e.reflect && !e.hist && td - dn(e.date) > 7) out.push({ k: 'Needs reflection', s: longDate(e.date) + ', ' + sessLabel(e) + ' (over a week ago)' });
   });
   if (t.sessions.length) { var last = t.sessions.reduce(function (a, e) { return e.date > a ? e.date : a; }, ''); if (td - dn(last) > 21) out.push({ k: 'Quiet spell', s: 'Nothing logged since ' + longDate(last) }); }
   var cur = STAGES[t.stage][0], sd = t.starts[cur]; if (sd && monthsSince(sd) > 6.5) out.push({ k: 'Past six months', s: stageLabel(cur) + ' began ' + longDate(sd) });
@@ -879,7 +881,7 @@ function trConcerns(t) {
 function trNudge() {
   if (!isTrainee()) return [];
   var t = getTr(), td = ldate();
-  return t.sessions.filter(function (e) { return e.remind && !e.reflect && !e.hist && e.date < td; });
+  return t.sessions.filter(function (e) { return e.remind && !e.reflect && !e.hist && e.date < td && dn(td) - dn(e.date) <= 7; });
 }
 function nudgeBanner() {
   var n = trNudge(); if (!n.length) return '';
@@ -915,6 +917,31 @@ function quickForm() {
     '<button class="btn" data-act="tqsave">' + (editing ? 'Save changes' : 'Save session') + '</button>' + (editing ? '<button class="link" data-act="tqcancel" style="color:var(--mid)">Cancel</button>' : '') + '</div>';
   return out;
 }
+var GUIDE_H = [40, 30, 40, 60];
+var HINTS = { observe: 'Watch your mentor teach a class, standing or sitting, not taking part.', mirror: 'Mirror a class from the back while your mentor teaches.', mdemo: 'Ask your mentor to use you to show a teaching point or a correction.', sdemo: 'Offer to demonstrate one \u0101sana in a class.', instruct: 'Ask to instruct one part of a class.', adjd: 'Ask your mentor to watch you make one adjustment.', adja: 'Ask for a simple adjustment to practise, then a harder one.', twohands: 'Offer to help when a student needs two people.', equip: 'Offer to set out the props and show how one is used.', asanas: 'Ask to teach one or two \u0101sanas in your mentor\u2019s class.', entire: 'Plan a whole class with your mentor\u2019s support.', prana: 'Once assignment 3 is passed, ask to observe pr\u0101\u1e47\u0101y\u0101ma teaching.', plans: 'Book time to talk through your mentor\u2019s plan for a class.' };
+function thinSteps(t) {
+  var ss = t.sessions.filter(isTrainSess), td = dn(ldate()), rec = ss.filter(function (e) { return td - dn(e.date) <= 84; }), out = [];
+  MSTEPS.forEach(function (s) {
+    var k = s[0], n = ss.filter(function (e) { return actsOf(e).indexOf(k) > -1; }).length;
+    if (k === 'prana' && (t.items.a3 || 0) < 3) return;
+    var rn = rec.filter(function (e) { return actsOf(e).indexOf(k) > -1; }).length;
+    if (!n) out.push({ k: k, why: 'No sessions yet', w: 0 });
+    else if (rec.length >= 4 && rn / rec.length < 0.1) out.push({ k: k, why: 'In ' + Math.round(100 * rn / rec.length) + '% of your last 12 weeks', w: 1 + rn / rec.length });
+  });
+  return out.sort(function (a, b) { return a.w - b.w; }).slice(0, 4);
+}
+function progressCard(t, tot) {
+  var h = '<div class="eyebrow" style="margin-top:10px">Your progress</div><div class="card" style="display:flex;flex-direction:column;gap:10px">';
+  STAGES.forEach(function (s, i) {
+    var m = tot.st[s[0]].m, g = GUIDE_H[i] * 60, cur = i === t.stage;
+    h += '<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span' + (cur ? ' style="font-weight:500"' : '') + '>' + esc(s[1]) + (cur ? ' (now)' : '') + '</span><span class="small">' + hrs(m) + ' h of about ' + GUIDE_H[i] + '</span></div><div class="bar" style="margin:4px 0 0"><i style="width:' + Math.min(100, Math.round(m / g * 100)) + '%"></i></div></div>';
+  });
+  h += '<div class="small">The hours are a guide only, not a pass mark. Your mentor judges when you are ready.</div>';
+  var th = thinSteps(t);
+  h += '<div class="eyebrow" style="margin-top:4px">Worth doing more of</div>';
+  h += th.length ? th.map(function (x) { return '<div><div style="font-size:14px;font-weight:500">' + esc(stepLabel(x.k)) + ' <span class="small" style="font-weight:400">\u00b7 ' + esc(x.why) + '</span></div><div class="small">' + esc(HINTS[x.k]) + '</div></div>'; }).join('') : '<div class="small">Nothing is thin at the moment. Keep logging and it will show here.</div>';
+  return h + '</div>';
+}
 function shortMY(d) { var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return d ? m[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) : ''; }
 function stepHeat(t) {
   var ss = t.sessions.filter(isTrainSess); if (!ss.length) return '';
@@ -943,9 +970,10 @@ function vTraining() {
     '<div style="color:var(--onnavy);font-size:14px">' + tot.st[cur[0]].n + ' sessions, about ' + hrs(tot.st[cur[0]].m) + ' h in this stage. ' + hrs(all) + ' h in all' + (own ? ', plus ' + hrs(own) + ' h of your own practice and studio time' : '') + '.</div>' +
     '<div class="row">' + (sd ? '' : '<button class="btn" data-act="trstart">Began today</button>') + (t.stage < 3 ? '<button class="btn ghost" data-act="trnext">' + (S.trArm === 'next' ? 'Tap again to move on' : 'Move to next stage') + '</button>' : '') + '</div></div>';
   out += quickForm();
-  var todo = t.sessions.filter(function (e) { return !e.reflect && !e.hist; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  var todo = t.sessions.filter(function (e) { return !e.reflect && !e.hist && dn(ldate()) - dn(e.date) <= 7; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
   out += '<div class="eyebrow" style="margin-top:6px">To finish' + (todo.length ? ' \u00b7 ' + todo.length : '') + '</div>';
-  out += todo.length ? '<div class="list">' + todo.map(function (e) { return '<div class="li"><div class="t"><div class="n">' + esc(sessLabel(e)) + '</div><div class="s">' + esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min' + (e.cls ? ' \u00b7 ' + esc(e.cls) : '') + '</div></div><button class="pill" data-act="tqedit" data-id="' + esc(e.id) + '">Finish this one</button></div>'; }).join('') + '</div>' : '<div class="small">Nothing waiting. Sessions without a reflection will show here.</div>';
+  out += todo.length ? '<div class="list">' + todo.map(function (e) { return '<div class="li"><div class="t"><div class="n">' + esc(sessLabel(e)) + '</div><div class="s">' + esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min' + (e.cls ? ' \u00b7 ' + esc(e.cls) : '') + '</div></div><button class="pill" data-act="tqedit" data-id="' + esc(e.id) + '">Finish this one</button></div>'; }).join('') + '</div>' : '<div class="small">Nothing waiting. A session without a reflection shows here for a week.</div>';
+  out += progressCard(t, tot);
   out += '<div class="eyebrow" style="margin-top:10px">Teaching steps, each tracked separately</div><div class="list">' + STEPS.map(function (s) { var x = tot.by[s[0]]; return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(s[1]) + '</div>' + (x.n ? '<div class="s">First ' + esc(shortMY(x.f)) + ' \u00b7 last ' + esc(shortMY(x.l)) + '</div>' : '') + '</div><span class="pill' + (x.n ? ' fill' : '') + '">' + x.n + (x.n === 1 ? ' session' : ' sessions') + '</span></div>'; }).join('') + '</div>' + stepHeat(t);
   var rec = t.sessions.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.when < b.when ? 1 : -1); }).slice(0, 8);
   if (rec.length) out += '<div class="eyebrow" style="margin-top:10px">Recent sessions</div><div class="list">' + rec.map(function (e) { return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(sessLabel(e)) + '</div><div class="s">' + esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min \u00b7 ' + esc(stageLabel(e.stage)) + (e.poses && e.poses.length ? ' \u00b7 ' + e.poses.length + ' poses' : '') + '</div></div><span class="pill">' + (e.share ? (e.sent === true ? 'Sent' : e.sent === 'rejected' ? 'Not sent' : 'Waiting') : 'Phone only') + '</span></div>'; }).join('') + '</div>';
@@ -970,7 +998,7 @@ function saveTq() {
 function flushTrain() {
   if (!isTrainee() || !S.id || !S.id.code || S.codeBad) return Promise.resolve();
   var t = getTr(), todo = t.sessions.filter(function (e) { return e.share && !e.sent; });
-  if (!todo.length) return Promise.resolve();
+  if (!todo.length) return sendProgress();
   var chain = Promise.resolve(), any = false;
   todo.forEach(function (e) {
     chain = chain.then(function () {
@@ -983,7 +1011,14 @@ function flushTrain() {
       });
     }).catch(function () {});
   });
-  return chain.then(function () { if (any || S.codeBad) render(); });
+  return chain.then(function () { if (any || S.codeBad) render(); }).then(sendProgress);
+}
+// The progress snapshot (stage, stage dates, assignments, module ticks) goes up only when it changes. The phone never reads it back.
+function sendProgress() {
+  if (!isTrainee() || !S.id || !S.id.code || S.codeBad) return Promise.resolve();
+  var t = getTr(), snap = { stage: t.stage, starts: t.starts, items: t.items, ticks: t.ticks }, sig = JSON.stringify(snap);
+  if (t.psig === sig) return Promise.resolve();
+  return Backend.progress(S.id.code, snap).then(function (r) { if (r && r.ok) { var t2 = getTr(); t2.psig = sig; setTr(t2); } else if (r && r.error === 'code') S.codeBad = true; }).catch(function () {});
 }
 function render() {
   var app = $('#app'), v = S.view, h = '';
@@ -1131,10 +1166,10 @@ document.addEventListener('click', function (e) {
   else if (a === 'tqsave') saveTq();
   else if (a === 'tqcancel') { S.tq = newQ(); render(); }
   else if (a === 'tqedit') { var et = getTr().sessions.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]; if (et) { S.tq = { date: et.date, step: et.step, acts: actsOf(et), est: !!et.est, oacts: actsOf(et).join(';'), mins: et.mins, cls: et.cls || '', teacher: et.teacher || '', poses: (et.poses || []).slice(), reflect: et.reflect || '', debrief: et.debrief || '', feedback: et.feedback || '', flag: et.flag || '', share: et.share !== false, remind: !!et.remind, open: 'reflect', ps: '', id: et.id }; render(); window.scrollTo(0, 0); } }
-  else if (a === 'trstart') { var t1 = getTr(); t1.starts[STAGES[t1.stage][0]] = ldate(); setTr(t1); render(); }
-  else if (a === 'trnext') { if (S.trArm !== 'next') { S.trArm = 'next'; render(); } else { var t2 = getTr(); if (t2.stage < 3) { t2.stage++; t2.starts[STAGES[t2.stage][0]] = ldate(); setTr(t2); } S.trArm = null; render(); } }
-  else if (a === 'tritem') { var t3 = getTr(), ik = b.getAttribute('data-k'); t3.items[ik] = ((t3.items[ik] || 0) + 1) % ASTAT.length; setTr(t3); render(); }
-  else if (a === 'trtick') { var t4 = getTr(), tk = b.getAttribute('data-k'); t4.ticks[tk] = !t4.ticks[tk]; setTr(t4); render(); }
+  else if (a === 'trstart') { var t1 = getTr(); t1.starts[STAGES[t1.stage][0]] = ldate(); setTr(t1); render(); flush(); }
+  else if (a === 'trnext') { if (S.trArm !== 'next') { S.trArm = 'next'; render(); } else { var t2 = getTr(); if (t2.stage < 3) { t2.stage++; t2.starts[STAGES[t2.stage][0]] = ldate(); setTr(t2); } S.trArm = null; render(); flush(); } }
+  else if (a === 'tritem') { var t3 = getTr(), ik = b.getAttribute('data-k'); t3.items[ik] = ((t3.items[ik] || 0) + 1) % ASTAT.length; setTr(t3); render(); flush(); }
+  else if (a === 'trtick') { var t4 = getTr(), tk = b.getAttribute('data-k'); t4.ticks[tk] = !t4.ticks[tk]; setTr(t4); render(); flush(); }
   else if (a === 'wipe') { if (confirm('Delete your practice log and journal from this phone? This cannot be undone. Anything already sent to Vicky stays with her until you ask her to delete it.')) { setLog([]); setJr([]); try { localStorage.removeItem(K.tr); } catch (e) {} toast('Log and journal deleted'); render(); } }
   else if (a === 'forget') { if (confirm('Remove your student code from this phone? Your practice log stays.')) { S.id = { code: '', name: '', plan: 'Class', consent: '' }; lsSet(K.id, S.id); S.codeBad = false; render(); } }
   else if (a === 'addcode') { S.view = 'welcome'; S.welcomeErr = ''; render(); }
