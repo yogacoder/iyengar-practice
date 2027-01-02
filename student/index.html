@@ -143,6 +143,25 @@ div.thumb{display:flex;align-items:center;justify-content:center;font-family:Lor
 .prow.done .tx,.prow.done .thumb{opacity:.5}
 .cues p{margin:0 0 6px;color:var(--ink);font-weight:400;font-size:15px;line-height:24px}
 @media (prefers-reduced-motion:no-preference){.toast{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translate(-50%,8px)}}}
+.srow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:none;border-bottom:.5px solid var(--rule);padding:12px 0;color:var(--ink);font:inherit;cursor:pointer;min-height:48px}
+.srow:last-child{border-bottom:none}
+.srt{flex:1;min-width:0;display:block}.srn{display:block;font-size:15px;line-height:22px;font-weight:500;color:var(--ink)}
+.mb{display:block;height:6px;border-radius:3px;background:var(--rule);margin-top:6px;overflow:hidden}.mb i{display:block;height:6px;background:var(--sel)}
+.sopen{padding:2px 0 12px;display:flex;flex-direction:column;gap:8px}
+.pill.ok{background:#DCE8D9;color:#27502F;border-color:#DCE8D9}
+.stgs{display:flex;gap:4px}.stg{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:14px;color:var(--mid);font-weight:400}.stg i{display:block;height:8px;border-radius:4px;background:var(--rule)}.stg i.done{background:#7584A6}.stg i.now{background:var(--sel)}
+.stats{display:flex;gap:10px;border-top:.5px solid var(--rule);padding-top:10px}.stat{flex:1;min-width:0}.sb{font-family:Lora,Georgia,serif;font-size:22px;line-height:28px;color:var(--ink)}
+.prw{position:relative;display:flex;gap:12px}.pn{width:22px;flex:none;position:relative;padding-top:14px}
+.pn b{display:flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;font-size:12px;font-weight:500;background:var(--rule);color:var(--mid)}
+.pn b.pass{background:#DCE8D9;color:#27502F}.pn b.cur{background:var(--sel);color:var(--onsel)}.pn b.lock{background:var(--card);border:1px solid var(--rule)}
+.pn:not(.last)::after{content:'';position:absolute;left:10px;top:38px;bottom:-14px;width:2px;background:var(--rule)}
+.pbody{flex:1;min-width:0}
+.mods{display:flex;gap:4px}.mods button{flex:1;min-height:44px;border:none;border-radius:7px;background:var(--rule);color:var(--mid);font-size:13px;font-weight:500;cursor:pointer}.mods button.on{background:#DCE8D9;color:#27502F}
+.hm{display:flex;align-items:center;gap:3px}.hm>span{width:104px;flex:none;font-size:11px;line-height:14px;color:var(--ink);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hm>i{flex:1;height:18px;border-radius:3px;display:block}
+.hl{display:flex;gap:3px}.hl>i{flex:1;font-style:normal;text-align:center;font-size:9px;line-height:12px;color:var(--mid)}
+.wk{display:flex;gap:3px}.wk>i{flex:1;height:26px;border-radius:3px;display:block}
+.hrow{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-bottom:.5px solid var(--rule)}.hrow:last-of-type{border-bottom:none}
+.gtrack{position:relative;height:10px;border-radius:5px;background:var(--rule)}.gfill{height:10px;border-radius:5px;background:var(--sel)}.gm{position:absolute;top:-3px;width:3px;height:16px;background:var(--btn);box-shadow:0 0 0 1px var(--sel)}
 </style>
 </head>
 <body>
@@ -161,7 +180,7 @@ var CFG = {
   email: 'iyengarnorwich@proton.me',
   phoneShow: '07888 655342',
   whatsapp: '447888655342',
-  version: '1.8'
+  version: '1.9'
 };
 
 /* ---------- Poses (built in, so the app opens before the sheet loads) ---------- */
@@ -263,7 +282,7 @@ var Backend = {
     return this.call_({ action: 'train', code: code, entryId: e.id, date: e.date, stage: stageLabel(e.stage), step: stepLabel(e.step), acts: actsOf(e).join(';'), est: !!e.est, minutes: e.mins, cls: e.cls, teacher: e.teacher, poses: (e.poses || []).map(pname).join('; '), reflect: e.reflect, debrief: e.debrief, feedback: e.feedback, flag: e.flag, finished: e.hist ? 'hist' : !!e.reflect });
   },
   progress: function (code, snap) {
-    return this.call_({ action: 'progress', code: code, stage: snap.stage, starts: snap.starts, items: snap.items, ticks: snap.ticks });
+    return this.call_({ action: 'progress', code: code, stage: snap.stage, starts: snap.starts, items: snap.items, ticks: snap.ticks, dates: snap.dates });
   },
   logEntry: function (code, e) {
     return this.call_({ action: 'log', code: code, entryId: e.id, date: e.date, minutes: e.mins, feel: e.attended ? undefined : e.feel, attended: e.attended ? true : undefined, talk: !!e.talk,
@@ -851,7 +870,7 @@ var ASSIGN = [['a1', '1. Eight Limbs of Yoga, with yamas and niyamas', '1000 to 
 var ASTAT = ['Not started', 'Drafting', 'Submitted', 'Passed'];
 var CHECKS = [['m1', 'Module 1'], ['m2', 'Module 2'], ['m3', 'Module 3'], ['m4', 'Module 4'], ['m5', 'Module 5'], ['m6', 'Module 6'], ['m7', 'Module 7'], ['rq', 'Revision questionnaire'], ['fa', 'First Aid certificate'], ['c1', 'Several entire \u0101sana classes taught'], ['c2', 'Safe \u015a\u012brsh\u0101sana with beginners'], ['c3', 'Safe Sarv\u0101\u1e45g\u0101sana with beginners'], ['c4', 'Several pr\u0101\u1e47\u0101y\u0101ma sessions taught']];
 function isTrainee() { return !!((S.id && /trainee/i.test(S.id.plan || '')) || qs.get('trainee')); }
-function getTr() { var t = lsGet(K.tr, null); if (!t || typeof t !== 'object') t = {}; if (!Array.isArray(t.sessions)) t.sessions = []; if (typeof t.stage !== 'number') t.stage = 0; if (!t.starts) t.starts = {}; if (!t.items) t.items = {}; if (!t.ticks) t.ticks = {}; return t; }
+function getTr() { var t = lsGet(K.tr, null); if (!t || typeof t !== 'object') t = {}; if (!Array.isArray(t.sessions)) t.sessions = []; if (typeof t.stage !== 'number') t.stage = 0; if (!t.starts) t.starts = {}; if (!t.items) t.items = {}; if (!t.ticks) t.ticks = {}; if (!t.dates || typeof t.dates !== 'object') t.dates = {}; return t; }
 function setTr(t) { lsSet(K.tr, t); }
 function stepLabel(k) { var r = STEPS.filter(function (s) { return s[0] === k; })[0]; return r ? r[1] : k; }
 var MSTEPS = STEPS.slice(0, 13);
@@ -919,70 +938,168 @@ function quickForm() {
 }
 var GUIDE_H = [40, 30, 40, 60];
 var HINTS = { observe: 'Watch your mentor teach a class, standing or sitting, not taking part.', mirror: 'Mirror a class from the back while your mentor teaches.', mdemo: 'Ask your mentor to use you to show a teaching point or a correction.', sdemo: 'Offer to demonstrate one \u0101sana in a class.', instruct: 'Ask to instruct one part of a class.', adjd: 'Ask your mentor to watch you make one adjustment.', adja: 'Ask for a simple adjustment to practise, then a harder one.', twohands: 'Offer to help when a student needs two people.', equip: 'Offer to set out the props and show how one is used.', asanas: 'Ask to teach one or two \u0101sanas in your mentor\u2019s class.', entire: 'Plan a whole class with your mentor\u2019s support.', prana: 'Once assignment 3 is passed, ask to observe pr\u0101\u1e47\u0101y\u0101ma teaching.', plans: 'Book time to talk through your mentor\u2019s plan for a class.' };
+var STEP_STAGE = { observe: 0, mirror: 1, mdemo: 2, sdemo: 2, instruct: 2, adjd: 2, adja: 2, twohands: 2, asanas: 3, entire: 3 };
+var SHORTN = { observe: 'Observing', mirror: 'Mirroring', mdemo: 'Demo on me', sdemo: 'Demo myself', instruct: 'Instructing', adjd: 'Adjusting', adja: 'Assisting', twohands: 'Two pairs', equip: 'Equipment', asanas: 'Teach \u0101sanas', entire: 'Teach classes', prana: 'Pr\u0101\u1e47\u0101y\u0101ma', plans: 'Lesson plans' };
+var SHORTSTAGE = ['Observing', 'Mirroring', 'Assisting', 'My classes'];
+function firstTrainDate(t) { var f = ''; t.sessions.forEach(function (e) { if (isTrainSess(e) && (!f || e.date < f)) f = e.date; }); return f; }
+function established(t) { var f = firstTrainDate(t); return !!f && dn(ldate()) - dn(f) >= 42; }
+function fdate(s) { return (+s.slice(8, 10)) + ' ' + MONTHS[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4); }
+function shortMY(d) { var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return d ? m[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) : ''; }
 function thinSteps(t) {
-  var ss = t.sessions.filter(isTrainSess), td = dn(ldate()), rec = ss.filter(function (e) { return td - dn(e.date) <= 84; }), out = [];
+  var ss = t.sessions.filter(isTrainSess), td = dn(ldate()), rec = ss.filter(function (e) { return td - dn(e.date) <= 84; }), out = [], est = established(t);
   MSTEPS.forEach(function (s) {
     var k = s[0], n = ss.filter(function (e) { return actsOf(e).indexOf(k) > -1; }).length;
     if (k === 'prana' && (t.items.a3 || 0) < 3) return;
+    if (!n && STEP_STAGE[k] !== undefined && STEP_STAGE[k] > t.stage) return;
     var rn = rec.filter(function (e) { return actsOf(e).indexOf(k) > -1; }).length;
-    if (!n) out.push({ k: k, why: 'No sessions yet', w: 0 });
-    else if (rec.length >= 4 && rn / rec.length < 0.1) out.push({ k: k, why: 'In ' + Math.round(100 * rn / rec.length) + '% of your last 12 weeks', w: 1 + rn / rec.length });
+    if (!n) { if (est) out.push({ k: k, why: 'No sessions yet', w: 0 }); }
+    else if (rec.length >= 4 && rn / rec.length < 0.1 && k !== 'mirror' && k !== 'asanas') out.push({ k: k, why: 'In ' + Math.round(100 * rn / rec.length) + '% of your last 12 weeks', w: 1 + rn / rec.length });
   });
   return out.sort(function (a, b) { return a.w - b.w; }).slice(0, 4);
 }
-function progressCard(t, tot) {
-  var h = '<div class="eyebrow" style="margin-top:10px">Your progress</div><div class="card" style="display:flex;flex-direction:column;gap:10px">';
-  STAGES.forEach(function (s, i) {
-    var m = tot.st[s[0]].m, g = GUIDE_H[i] * 60, cur = i === t.stage;
-    h += '<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span' + (cur ? ' style="font-weight:500"' : '') + '>' + esc(s[1]) + (cur ? ' (now)' : '') + '</span><span class="small">' + hrs(m) + ' h of about ' + GUIDE_H[i] + '</span></div><div class="bar" style="margin:4px 0 0"><i style="width:' + Math.min(100, Math.round(m / g * 100)) + '%"></i></div></div>';
+function stepInfo(t) {
+  var ss = t.sessions.filter(isTrainSess), td = dn(ldate()), rec = ss.filter(function (e) { return td - dn(e.date) <= 84; }), a3 = t.items.a3 || 0, out = [];
+  MSTEPS.forEach(function (s, i) {
+    var k = s[0], hit = ss.filter(function (e) { return actsOf(e).indexOf(k) > -1; }), n = hit.length, f = '', l = '';
+    hit.forEach(function (e) { if (!f || e.date < f) f = e.date; if (!l || e.date > l) l = e.date; });
+    var rn = rec.filter(function (e) { return actsOf(e).indexOf(k) > -1; }).length, share = rec.length ? rn / rec.length : 0, si = STEP_STAGE[k], sig, cls = '', ord, later = false;
+    if (k === 'prana' && !n && a3 < 3) { sig = 'Waiting on assignment 3'; ord = 5; }
+    else if (!n && si !== undefined && si > t.stage) { sig = 'Later stage'; ord = 6; later = true; }
+    else if (!n) { sig = 'Not started'; ord = 2; }
+    else if ((k === 'observe' && t.stage >= 1) || (k === 'mirror' && t.stage >= 2)) { sig = 'Earlier stage'; ord = 4; }
+    else if (rec.length < 4) { sig = 'Started'; cls = 'fill'; ord = 1; }
+    else if (share < 0.1 && k !== 'mirror' && k !== 'asanas') { sig = 'Thin'; cls = 'y'; ord = 0; }
+    else if (share >= 0.4) { sig = 'Steady'; cls = 'ok'; ord = 3; }
+    else { sig = 'Building'; cls = 'fill'; ord = 1; }
+    out.push({ k: k, name: s[1], n: n, f: f, l: l, share: share, sig: sig, cls: cls, ord: ord, later: later, i: i });
   });
-  h += '<div class="small">The hours are a guide only, not a pass mark. Your mentor judges when you are ready.</div>';
-  var th = thinSteps(t);
-  h += '<div class="eyebrow" style="margin-top:4px">Worth doing more of</div>';
-  h += th.length ? th.map(function (x) { return '<div><div style="font-size:14px;font-weight:500">' + esc(stepLabel(x.k)) + ' <span class="small" style="font-weight:400">\u00b7 ' + esc(x.why) + '</span></div><div class="small">' + esc(HINTS[x.k]) + '</div></div>'; }).join('') : '<div class="small">Nothing is thin at the moment. Keep logging and it will show here.</div>';
+  return out;
+}
+function stepRow(x) {
+  var open = S.trStep === x.k, sub = x.n ? x.n + (x.n === 1 ? ' session' : ' sessions') + ' \u00b7 first ' + shortMY(x.f) + ' \u00b7 last ' + shortMY(x.l) : 'No sessions yet';
+  var h = '<button class="srow" data-act="trstep" data-k="' + x.k + '" aria-expanded="' + open + '"><span class="srt"><span class="srn">' + esc(x.name) + '</span>' + (x.later ? '' : '<span class="small" style="display:block">' + esc(sub) + '</span>') + (x.n ? '<span class="mb"><i style="width:' + Math.min(100, Math.round(x.share * 100)) + '%"></i></span>' : '') + '</span><span class="pill ' + x.cls + '">' + esc(x.sig) + '</span></button>';
+  if (open) h += '<div class="sopen"><div class="small">' + (x.n ? x.n + ' in all. ' + Math.round(x.share * 100) + '% of your last 12 weeks. Last done ' + esc(longDate(x.l)) + '.' : 'Not done yet.') + '</div><div class="small">' + esc(HINTS[x.k] || '') + '</div><div><button class="btn" data-act="trstepdo" data-k="' + x.k + '">Log a session with this step</button></div></div>';
+  return h;
+}
+function stepsCard(t) {
+  var info = stepInfo(t), main = info.filter(function (x) { return !x.later; }).sort(function (a, b) { return a.ord - b.ord || a.i - b.i; }), later = info.filter(function (x) { return x.later; });
+  var h = '<div class="card" id="sec-steps"><div class="eyebrow">Teaching steps \u00b7 gaps first</div>' + main.map(stepRow).join('');
+  if (later.length) {
+    h += '<button class="srow" data-act="trlater" aria-expanded="' + !!S.trLater + '"><span class="srt"><span class="srn">' + later.length + (later.length === 1 ? ' step starts' : ' steps start') + ' in a later stage</span></span><span class="small">' + (S.trLater ? 'Hide' : 'Show') + '</span></button>';
+    if (S.trLater) h += later.map(stepRow).join('');
+  }
+  return h + '<div class="small">The bar shows the share of your last 12 weeks\u2019 sessions that included the step. One session counts for every step ticked in it.</div></div>';
+}
+function dateState(d, kind) {
+  var n = dn(d) - dn(ldate());
+  if (n < 0) return { t: kind === 'iy' ? 'Overdue' : 'Expired', c: 'y', n: n };
+  if (n <= 60) return { t: n === 0 ? 'Today' : 'In ' + n + (n === 1 ? ' day' : ' days'), c: 'y', n: n };
+  return { t: kind === 'iy' ? 'Current' : 'Valid', c: 'ok', n: n };
+}
+function stageTile(t, tot) {
+  var cur = STAGES[t.stage], sd = t.starts[cur[0]], all = 0, cnt = 0;
+  STAGES.forEach(function (s) { all += tot.st[s[0]].m; cnt += tot.st[s[0]].n; });
+  var own = tot.by.practice.m + tot.by.studio.m, last = t.sessions.reduce(function (a, e) { return e.date > a ? e.date : a; }, ''), since = last ? dn(ldate()) - dn(last) : -1;
+  var days = sd ? dn(ldate()) - dn(sd) : -1, inStage = days < 0 ? '\u2013' : days < 14 ? days + (days === 1 ? ' day' : ' days') : days < 60 ? Math.floor(days / 7) + ' weeks' : Math.floor(days / 30.4) + ' months';
+  var sinceT = since < 0 ? '\u2013' : since === 0 ? 'Today' : since < 14 ? since + (since === 1 ? ' day' : ' days') : Math.floor(since / 7) + ' weeks';
+  function stat(big, small) { return '<div class="stat"><div class="sb">' + big + '</div><div class="small">' + small + '</div></div>'; }
+  var seg = STAGES.map(function (s, i) { var on = i === t.stage; return '<div class="stg"><i class="' + (on ? 'now' : i < t.stage ? 'done' : '') + '"></i><span' + (on ? ' style="color:var(--ink);font-weight:500"' : '') + '>' + (i + 1) + ' \u00b7 ' + esc(SHORTSTAGE[i]) + '</span></div>'; }).join('');
+  var h = '<div class="card" id="sec-tile" style="display:flex;flex-direction:column;gap:12px"><div class="eyebrow">Where you are</div><h2 style="font-weight:500;font-size:20px;line-height:26px">Stage ' + (t.stage + 1) + ' of 4: ' + esc(cur[1]) + '</h2><div class="stgs">' + seg + '</div>' +
+    '<div class="stats">' + stat(inStage, sd ? 'in this stage \u00b7 guide 6 months' : 'Set the day you began') + stat(hrs(all) + ' h', 'in all \u00b7 ' + cnt + (cnt === 1 ? ' session' : ' sessions')) + stat(sinceT, since < 0 ? 'nothing logged yet' : 'since the last log') + '</div>' +
+    (sd ? '<div class="small">Began ' + esc(fdate(sd)) + '. The hours and months are a guide, not a pass mark.</div>' : '') + (own ? '<div class="small">Plus ' + hrs(own) + ' h of your own practice and studio time.</div>' : '');
+  if (!sd || t.stage < 3) h += '<div class="row">' + (sd ? '' : '<button class="btn" data-act="trstart">Began today</button>') + (t.stage < 3 ? '<button class="btn ghost" data-act="trnext">' + (S.trArm === 'next' ? 'Tap again to move on' : 'Move to next stage') + '</button>' : '') + '</div>';
   return h + '</div>';
 }
-function shortMY(d) { var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return d ? m[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) : ''; }
-function stepHeat(t) {
-  var ss = t.sessions.filter(isTrainSess); if (!ss.length) return '';
-  var first = ss.reduce(function (a, e) { return e.date < a ? e.date : a; }, '9999'), mo = [], y = +first.slice(0, 4), m = +first.slice(5, 7), td = ldate(), ey = +td.slice(0, 4), em = +td.slice(5, 7);
-  while (y < ey || (y === ey && m <= em)) { mo.push(y + '-' + (m < 10 ? '0' : '') + m); m++; if (m > 12) { m = 1; y++; } }
-  var N = {}, C = {}; mo.forEach(function (k) { N[k] = 0; });
-  MSTEPS.forEach(function (s) { C[s[0]] = {}; });
-  ss.forEach(function (e) { var k = e.date.slice(0, 7); if (N[k] === undefined) return; N[k]++; actsOf(e).forEach(function (a) { if (C[a]) C[a][k] = (C[a][k] || 0) + 1; }); });
-  var h = '<div class="eyebrow" style="margin-top:10px">Steps over time</div><div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="small">Each square is a month. Darker means more of that month\u2019s sessions included the step.</div>';
-  MSTEPS.forEach(function (s) {
-    h += '<div><div class="small" style="margin-bottom:2px">' + esc(s[1]) + '</div><div style="display:flex;gap:2px" role="img" aria-label="' + esc(s[1]) + ' by month">';
-    mo.forEach(function (k) { var v = N[k] ? (C[s[0]][k] || 0) / N[k] : null; h += v === null ? '<div style="flex:1;height:14px"></div>' : v === 0 ? '<div style="flex:1;height:14px;border-radius:2px;background:var(--rule)"></div>' : '<div style="flex:1;height:14px;border-radius:2px;background:var(--sel);opacity:' + (0.25 + 0.75 * Math.min(1, v)).toFixed(2) + '"></div>'; });
+function nextItems(t) {
+  var items = [], td = ldate(), a3 = t.items.a3 || 0;
+  t.sessions.filter(function (e) { return !e.reflect && !e.hist && dn(td) - dn(e.date) <= 7; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 2).forEach(function (e) { items.push({ n: 'Add a reflection: ' + sessLabel(e), s: longDate(e.date) + '. Reflections stop being prompted after a week.', p: 'Add reflection', pc: 'y', act: 'tqedit', id: e.id }); });
+  [['fa', 'First Aid certificate expires', 'fa'], ['iy', 'IY(UK) membership renewal', 'iy']].forEach(function (x) { var d = t.dates[x[0]]; if (d) { var st = dateState(d, x[2]); if (st.n <= 60) items.push({ n: x[1], s: fdate(d), p: st.t, pc: 'y', act: 'trgoto', k: 'checks' }); } });
+  for (var i = 0; i < ASSIGN.length; i++) { var k = ASSIGN[i][0], st2 = t.items[k] || 0; if (k === 'a4' && a3 < 3) continue; if (st2 === 0) { items.push({ n: 'Start assignment ' + (i + 1), s: 'Agree the timing with your mentor. There is no set deadline.', p: 'Not started', act: 'trgoto', k: 'path' }); break; } if (st2 === 1) { items.push({ n: 'Keep going with assignment ' + (i + 1), s: 'Marked as drafting.', p: 'Drafting', pc: 'fill', act: 'trgoto', k: 'path' }); break; } }
+  thinSteps(t).slice(0, 2).forEach(function (x) { items.push({ n: stepLabel(x.k), s: x.why + '. ' + (HINTS[x.k] || ''), p: x.why === 'No sessions yet' ? 'No sessions' : 'Thin', pc: 'y', act: 'trgoto', k: 'steps' }); });
+  return items.slice(0, 4);
+}
+function nextCard(t) {
+  var it = nextItems(t);
+  return '<div class="card"><div class="eyebrow">Next up' + (it.length ? ' \u00b7 ' + it.length : '') + '</div>' + (it.length ? it.map(function (x) { return '<button class="srow" data-act="' + x.act + '" data-id="' + esc(x.id || '') + '" data-k="' + esc(x.k || '') + '"><span class="srt"><span class="srn">' + esc(x.n) + '</span><span class="small" style="display:block">' + esc(x.s) + '</span></span><span class="pill ' + (x.pc || '') + '">' + esc(x.p) + '</span></button>'; }).join('') : '<div class="small">Nothing waiting. Keep logging and suggestions will appear here.</div>') + '</div>';
+}
+function pathCard(t) {
+  var a3 = t.items.a3 || 0, firstOpen = -1;
+  ASSIGN.forEach(function (a, i) { var st = t.items[a[0]] || 0, lk = a[0] === 'a4' && a3 < 3; if (firstOpen < 0 && st < 3 && !lk) firstOpen = i; });
+  var h = '<div class="card" id="sec-path"><div class="eyebrow">Written work and practical \u00b7 4</div>';
+  ASSIGN.forEach(function (a, i) {
+    var k = a[0], st = t.items[k] || 0, lk = k === 'a4' && a3 < 3, open = S.trAsg === k && !lk;
+    var nc = lk ? 'lock' : st >= 3 ? 'pass' : (i === firstOpen || st > 0) ? 'cur' : '', nt = lk ? '\u2013' : st >= 3 ? '\u2713' : nc === 'cur' ? '\u25cf' : '';
+    var sub = lk ? 'Needs assignment 3 passed and 6 months observing pr\u0101\u1e47\u0101y\u0101ma' : a[2], pl = lk ? 'Locked' : ASTAT[st], pc = lk ? '' : st >= 3 ? 'ok' : st >= 1 ? 'fill' : '';
+    var inner = '<span class="srt"><span class="srn">' + esc(a[1]) + '</span><span class="small" style="display:block">' + esc(sub) + '</span></span><span class="pill ' + pc + '">' + pl + '</span>';
+    h += '<div class="prw"><div class="pn' + (i === ASSIGN.length - 1 ? ' last' : '') + '"><b class="' + nc + '">' + nt + '</b></div><div class="pbody">' + (lk ? '<div class="srow" style="cursor:default">' + inner + '</div>' : '<button class="srow" data-act="trasg" data-k="' + k + '" aria-expanded="' + open + '">' + inner + '</button>');
+    if (open) h += '<div class="sopen"><div class="small">Change status</div><div class="chips">' + ASTAT.map(function (x, v) { return '<button class="chip' + (v === st ? ' on' : '') + '" data-act="tritemset" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (v === st) + '">' + x + '</button>'; }).join('') + '</div></div>';
     h += '</div></div>';
   });
-  return h + '<div class="small">' + esc(shortMY(first)) + ' to ' + esc(shortMY(td)) + '. Grey means none that month.</div></div>';
+  return h + '</div>';
+}
+function rhythmCard(t) {
+  var td = dn(ldate()), mon = td - ((td + 3) % 7), first = firstTrainDate(t), fw = first ? dn(first) - ((dn(first) + 3) % 7) : null, cnt = {};
+  t.sessions.filter(isTrainSess).forEach(function (e) { var d = dn(e.date), w = d - ((d + 3) % 7); cnt[w] = (cnt[w] || 0) + 1; });
+  var cells = '', lab = '', prev = '', gap = 0, best = 0;
+  for (var i = 25; i >= 0; i--) {
+    var w = mon - 7 * i, m = isoFromDn(w).slice(5, 7), c = cnt[w] || 0, style;
+    if (fw === null || w < fw) style = 'border:1px dashed var(--rule)';
+    else { style = c === 0 ? 'background:var(--rule)' : c === 1 ? 'background:var(--sel);opacity:.5' : 'background:var(--sel)'; if (c === 0 && w < mon) { gap++; if (gap > best) best = gap; } else gap = 0; }
+    cells += '<i style="' + style + '"></i>'; lab += '<i>' + (m !== prev ? 'JFMAMJJASOND'.charAt(+m - 1) : '') + '</i>'; prev = m;
+  }
+  var cap = 'Each block is a week, most recent on the right. Dark is 2 or more sessions, mid is 1, pale is none.' + (fw !== null && fw > mon - 7 * 25 ? ' Started the week of ' + fdate(isoFromDn(fw)) + '. Earlier weeks are dashed.' : '') + (best > 1 ? ' Longest gap in this view: ' + best + ' weeks.' : '') + (first && !established(t) ? ' Steps by month appears after six weeks of sessions.' : '');
+  return '<div class="card"><div class="eyebrow">Consistency \u00b7 last 26 weeks</div><div class="wk" role="img" aria-label="Sessions per week for the last 26 weeks">' + cells + '</div><div class="hl">' + lab + '</div><div class="small">' + esc(cap) + '</div></div>';
+}
+function heatCard(t) {
+  if (!established(t)) return '';
+  var td = ldate(), y = +td.slice(0, 4), m = +td.slice(5, 7), mo = [], N = {}, C = {};
+  for (var i = 11; i >= 0; i--) { var mm = m - i, yy = y; while (mm < 1) { mm += 12; yy--; } var key = yy + '-' + (mm < 10 ? '0' : '') + mm; mo.push(key); N[key] = 0; }
+  MSTEPS.forEach(function (s) { C[s[0]] = {}; });
+  t.sessions.filter(isTrainSess).forEach(function (e) { var k = e.date.slice(0, 7); if (N[k] === undefined) return; N[k]++; actsOf(e).forEach(function (a) { if (C[a]) C[a][k] = (C[a][k] || 0) + 1; }); });
+  var h = '<div class="card"><div class="eyebrow">Steps by month \u00b7 last 12 months</div><div class="hl" style="padding-left:107px">' + mo.map(function (k) { return '<i>' + 'JFMAMJJASOND'.charAt(+k.slice(5, 7) - 1) + '</i>'; }).join('') + '</div>';
+  MSTEPS.forEach(function (s) {
+    h += '<div class="hm" role="img" aria-label="' + esc(s[1]) + ' by month"><span>' + esc(SHORTN[s[0]]) + '</span>' + mo.map(function (k) { var v = N[k] ? (C[s[0]][k] || 0) / N[k] : null; return '<i style="' + (v === null ? 'border:1px dashed var(--rule)' : v === 0 ? 'background:var(--rule)' : 'background:var(--sel);opacity:' + (0.2 + 0.8 * Math.min(1, v)).toFixed(2)) + '"></i>'; }).join('') + '</div>';
+  });
+  return h + '<div class="small">' + esc(shortMY(mo[0] + '-01')) + ' to ' + esc(shortMY(td)) + '. Darker means a larger share of that month\u2019s sessions. Dashed means no sessions that month.</div></div>';
+}
+function hoursCard(t, tot) {
+  var h = '<div class="card"><div class="eyebrow">Hours against the guide</div>';
+  STAGES.forEach(function (s, i) {
+    var m = tot.st[s[0]].m, g = GUIDE_H[i] * 60, mx = Math.max(m, g), ns = !m && i > t.stage;
+    h += '<div class="hrow"><div style="display:flex;justify-content:space-between;gap:8px;font-size:15px"><span' + (i === t.stage ? ' style="font-weight:500"' : '') + '>' + (i + 1) + ' \u00b7 ' + esc(SHORTSTAGE[i]) + '</span><span class="small">' + (ns ? 'Not started' : hrs(m) + ' h') + ' \u00b7 guide ' + GUIDE_H[i] + ' h</span></div><div class="gtrack"><div class="gfill" style="width:' + Math.round(m / mx * 100) + '%"></div><span class="gm" style="left:calc(' + Math.round(g / mx * 100) + '% - 3px)"></span></div></div>';
+  });
+  return h + '<div class="small">The yellow mark is the guide, a stop-gap, not a pass mark. The manual sets no targets. Your mentor judges when you are ready.</div></div>';
+}
+function dateRow(t, k, label, verb, kind) {
+  var d = t.dates[k], open = S.trDate === k, st = d ? dateState(d, kind) : null;
+  var r = '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(label) + '</div><div class="s">' + (d ? esc(verb) + ' ' + esc(fdate(d)) : 'No date set') + '</div></div>' + (st ? '<span class="pill ' + st.c + '">' + esc(st.t) + '</span>' : '') + '<button class="pill" data-act="trdate" data-k="' + k + '" aria-expanded="' + open + '">' + (d ? 'Change' : 'Set date') + '</button></div>';
+  if (open) r += '<div class="sopen"><label class="f" for="dt-' + k + '">' + esc(label) + ' date</label><input type="date" class="datein" id="dt-' + k + '" data-dk="' + k + '" value="' + esc(d || '') + '">' + (d ? '<button class="link" data-act="trdateclear" data-k="' + k + '">Clear the date</button>' : '') + '</div>';
+  return r;
+}
+function checksCard(t) {
+  var tk = t.ticks, mods = CHECKS.slice(0, 7), nm = mods.filter(function (c) { return tk[c[0]]; }).length;
+  function tickRow(c) { var on = !!tk[c[0]]; return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(c[1]) + '</div></div><button class="pill' + (on ? ' fill' : '') + '" data-act="trtick" data-k="' + c[0] + '" aria-pressed="' + on + '">' + (on ? 'Done' : 'Not yet') + '</button></div>'; }
+  function ck(k) { return CHECKS.filter(function (c) { return c[0] === k; })[0]; }
+  var h = '<div class="card" id="sec-checks"><div class="eyebrow">Learning modules and checks</div><div class="mods" role="group" aria-label="Learning modules">' + mods.map(function (c, i) { var on = !!tk[c[0]]; return '<button class="' + (on ? 'on' : '') + '" data-act="trtick" data-k="' + c[0] + '" aria-pressed="' + on + '" aria-label="' + esc(c[1]) + '">' + (i + 1) + '</button>'; }).join('') + '</div><div class="small">' + nm + ' of 7 modules done. Tap a number to change it.</div>';
+  h += tickRow(ck('rq')) + tickRow(ck('fa')) + dateRow(t, 'fa', 'First Aid expiry', 'Valid to', 'fa') + dateRow(t, 'iy', 'IY(UK) membership', 'Renewal due', 'iy');
+  h += '<div class="eyebrow" style="margin-top:8px">Ready for the recommendation letter?</div>' + ['c1', 'c2', 'c3', 'c4'].map(function (k) { return tickRow(ck(k)); }).join('');
+  return h + '</div>';
 }
 function vTraining() {
-  var t = getTr(), tot = trTotals(t), cur = STAGES[t.stage], sd = t.starts[cur[0]], mo = sd ? monthsSince(sd) : 0;
+  var t = getTr(), tot = trTotals(t);
   if (!S.tq) S.tq = newQ();
-  var out = nudgeBanner().replace('<div class="sec" style="padding-top:12px">', '<div style="padding-top:0">') ;
-  var all = 0; STAGES.forEach(function (s) { all += tot.st[s[0]].m; });
-  var own = tot.by.practice.m + tot.by.studio.m;
-  out += '<div class="card hero" style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow" style="color:var(--onnavy2)">Where you are</div><h2 style="color:var(--onnavy)">Stage ' + (t.stage + 1) + ' of 4: ' + esc(cur[1]) + '</h2>' +
-    '<div style="color:var(--onnavy2);font-size:14px">' + (sd ? 'Began ' + esc(longDate(sd)) + ', month ' + Math.min(6, Math.floor(mo) + 1) + ' of 6' : 'Set the day you began this stage') + '</div>' +
-    '<div class="bar"><i style="width:' + Math.min(100, Math.round(mo / 6 * 100)) + '%"></i></div>' +
-    '<div style="color:var(--onnavy);font-size:14px">' + tot.st[cur[0]].n + ' sessions, about ' + hrs(tot.st[cur[0]].m) + ' h in this stage. ' + hrs(all) + ' h in all' + (own ? ', plus ' + hrs(own) + ' h of your own practice and studio time' : '') + '.</div>' +
-    '<div class="row">' + (sd ? '' : '<button class="btn" data-act="trstart">Began today</button>') + (t.stage < 3 ? '<button class="btn ghost" data-act="trnext">' + (S.trArm === 'next' ? 'Tap again to move on' : 'Move to next stage') + '</button>' : '') + '</div></div>';
-  out += quickForm();
-  var todo = t.sessions.filter(function (e) { return !e.reflect && !e.hist && dn(ldate()) - dn(e.date) <= 7; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-  out += '<div class="eyebrow" style="margin-top:6px">To finish' + (todo.length ? ' \u00b7 ' + todo.length : '') + '</div>';
-  out += todo.length ? '<div class="list">' + todo.map(function (e) { return '<div class="li"><div class="t"><div class="n">' + esc(sessLabel(e)) + '</div><div class="s">' + esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min' + (e.cls ? ' \u00b7 ' + esc(e.cls) : '') + '</div></div><button class="pill" data-act="tqedit" data-id="' + esc(e.id) + '">Finish this one</button></div>'; }).join('') + '</div>' : '<div class="small">Nothing waiting. A session without a reflection shows here for a week.</div>';
-  out += progressCard(t, tot);
-  out += '<div class="eyebrow" style="margin-top:10px">Teaching steps, each tracked separately</div><div class="list">' + STEPS.map(function (s) { var x = tot.by[s[0]]; return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(s[1]) + '</div>' + (x.n ? '<div class="s">First ' + esc(shortMY(x.f)) + ' \u00b7 last ' + esc(shortMY(x.l)) + '</div>' : '') + '</div><span class="pill' + (x.n ? ' fill' : '') + '">' + x.n + (x.n === 1 ? ' session' : ' sessions') + '</span></div>'; }).join('') + '</div>' + stepHeat(t);
-  var rec = t.sessions.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.when < b.when ? 1 : -1); }).slice(0, 8);
-  if (rec.length) out += '<div class="eyebrow" style="margin-top:10px">Recent sessions</div><div class="list">' + rec.map(function (e) { return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(sessLabel(e)) + '</div><div class="s">' + esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min \u00b7 ' + esc(stageLabel(e.stage)) + (e.poses && e.poses.length ? ' \u00b7 ' + e.poses.length + ' poses' : '') + '</div></div><span class="pill">' + (e.share ? (e.sent === true ? 'Sent' : e.sent === 'rejected' ? 'Not sent' : 'Waiting') : 'Phone only') + '</span></div>'; }).join('') + '</div>';
+  var formOpen = !!(S.tqOpen || S.tq.id);
+  var out = '<div style="display:flex;flex-direction:column;gap:12px">' + nudgeBanner().replace('<div class="sec" style="padding-top:12px">', '<div style="padding-top:0">');
+  out += '<div class="row"><button class="btn" data-act="trlog">' + (formOpen ? 'Close the form' : 'Log a session') + '</button></div>';
+  if (formOpen) out += quickForm();
+  out += stageTile(t, tot) + nextCard(t) + pathCard(t) + stepsCard(t);
   var cn = trConcerns(t);
-  out += '<div class="eyebrow" style="margin-top:10px">Areas of concern</div>' + (cn.length ? '<div class="list">' + cn.map(function (c) { return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(c.k) + '</div><div class="s">' + esc(c.s) + '</div></div></div>'; }).join('') + '</div>' : '<div class="small">Nothing flagged.</div>');
-  out += '<div class="eyebrow" style="margin-top:10px">Written work and practical</div><div class="list">' + ASSIGN.map(function (a) { var st = t.items[a[0]] || 0; return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(a[1]) + '</div><div class="s">' + esc(a[2]) + '</div></div><button class="pill' + (st >= 2 ? ' fill' : '') + '" data-act="tritem" data-k="' + a[0] + '">' + ASTAT[st] + '</button></div>'; }).join('') + '</div>';
-  out += '<div class="eyebrow" style="margin-top:10px">Modules and checks</div><div class="list">' + CHECKS.map(function (c) { var on = !!t.ticks[c[0]]; return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(c[1]) + '</div></div><button class="pill' + (on ? ' fill' : '') + '" data-act="trtick" data-k="' + c[0] + '" aria-pressed="' + on + '">' + (on ? 'Done' : 'Not yet') + '</button></div>'; }).join('') + '</div>';
+  if (cn.length) out += '<div class="card"><div class="eyebrow">Areas of concern</div>' + cn.map(function (c) { return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(c.k) + '</div><div class="s">' + esc(c.s) + '</div></div></div>'; }).join('') + '</div>';
+  out += rhythmCard(t) + heatCard(t) + hoursCard(t, tot) + checksCard(t);
+  var rec = t.sessions.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.when < b.when ? 1 : -1); }).slice(0, 8);
+  if (rec.length) out += '<div class="eyebrow" style="margin-top:6px">Recent sessions</div><div class="list">' + rec.map(function (e) { return '<div class="li"><div class="t"><div class="n" style="font-size:14px">' + esc(sessLabel(e)) + '</div><div class="s">' + esc(longDate(e.date)) + ' \u00b7 ' + e.mins + ' min \u00b7 ' + esc(stageLabel(e.stage)) + (e.poses && e.poses.length ? ' \u00b7 ' + e.poses.length + ' poses' : '') + '</div></div><span class="pill">' + (e.share ? (e.sent === true ? 'Sent' : e.sent === 'rejected' ? 'Not sent' : 'Waiting') : 'Phone only') + '</span></div>'; }).join('') + '</div>';
   var bak = lsGet(K.bak, 0), stale = Date.now() - (bak || 0) > 14 * 864e5;
-  out += '<div class="note">Your training record lives on this phone. ' + (stale ? 'It has been a while since your last backup. ' : '') + '<button class="link" style="padding:0;min-height:0" data-act="export">Save a backup now</button></div>';
+  out += '<div class="note">Your training record lives on this phone. ' + (stale ? 'It has been a while since your last backup. ' : '') + '<button class="link" style="padding:0;min-height:0" data-act="export">Save a backup now</button></div></div>';
   return out;
 }
 function saveTq() {
@@ -993,7 +1110,7 @@ function saveTq() {
   var e = q.id ? t.sessions.filter(function (x) { return x.id === q.id; })[0] : null, isNew = !e;
   if (!e) { e = { id: rid(), stage: STAGES[t.stage][0], when: new Date().toISOString() }; t.sessions.push(e); }
   e.date = q.date; e.acts = q.acts.slice(); e.step = e.acts[0]; e.est = !!q.est && q.acts.join(';') === q.oacts; e.mins = mins; e.cls = q.cls.trim(); e.teacher = q.teacher.trim(); e.poses = q.poses.slice(); e.reflect = q.reflect.trim(); e.debrief = q.debrief.trim(); e.feedback = q.feedback.trim(); e.flag = q.flag; e.share = !!q.share; e.remind = !!q.remind; e.sent = false;
-  setTr(t); S.tq = newQ(); toast(isNew ? 'Session saved' : 'Changes saved'); render(); flush();
+  setTr(t); S.tq = newQ(); S.tqOpen = false; toast(isNew ? 'Session saved' : 'Changes saved'); render(); flush();
 }
 function flushTrain() {
   if (!isTrainee() || !S.id || !S.id.code || S.codeBad) return Promise.resolve();
@@ -1016,8 +1133,9 @@ function flushTrain() {
 // The progress snapshot (stage, stage dates, assignments, module ticks) goes up only when it changes. The phone never reads it back.
 function sendProgress() {
   if (!isTrainee() || !S.id || !S.id.code || S.codeBad) return Promise.resolve();
-  var t = getTr(), snap = { stage: t.stage, starts: t.starts, items: t.items, ticks: t.ticks }, sig = JSON.stringify(snap);
+  var t = getTr(), snap = { stage: t.stage, starts: t.starts, items: t.items, ticks: t.ticks, dates: t.dates }, sig = JSON.stringify(snap);
   if (t.psig === sig) return Promise.resolve();
+  if (!t.psig && !t.stage && !Object.keys(t.starts).length && !Object.keys(t.items).length && !Object.keys(t.ticks).length && !Object.keys(t.dates).length) return Promise.resolve();   // a blank phone never overwrites what the sheet holds
   return Backend.progress(S.id.code, snap).then(function (r) { if (r && r.ok) { var t2 = getTr(); t2.psig = sig; setTr(t2); } else if (r && r.error === 'code') S.codeBad = true; }).catch(function () {});
 }
 function render() {
@@ -1054,6 +1172,7 @@ document.addEventListener('change', function (e) {
   else if (t.id === 'minv' && S.af) { var mv2 = Math.round(+t.value); S.af.mins = mv2 >= 1 && mv2 <= 300 ? mv2 : Math.min(300, Math.max(1, S.af.mins)); t.value = S.af.mins; }
   else if (t.id === 'pdate' && S.af) { var td = ldate(), lo = isoFromDn(dn(td) - 7); if (/^\d{4}-\d{2}-\d{2}$/.test(t.value) && t.value >= lo && t.value <= td) S.af.date = t.value; else { t.value = S.af.date || td; toast('Please choose a date from the last 7 days'); } }
   else if (t.id === 'tq-date' && S.tq) S.tq.date = t.value;
+  else if (t.getAttribute && t.getAttribute('data-dk') && /^(fa|iy)$/.test(t.getAttribute('data-dk'))) { var dkk = t.getAttribute('data-dk'), tv = t.value; if (/^\d{4}-\d{2}-\d{2}$/.test(tv) && tv >= '2015-01-01' && tv <= '2099-12-31') { var t7 = getTr(); t7.dates[dkk] = tv; setTr(t7); S.trDate = ''; render(); flush(); } else toast('Please choose a valid date'); }
   else if (t.id === 'imp' && t.files && t.files[0]) importLog(t.files[0]);
 });
 
@@ -1164,11 +1283,19 @@ document.addEventListener('click', function (e) {
   else if (a === 'tqpose') { var pid = +b.getAttribute('data-id'); if (S.tq.poses.indexOf(pid) < 0) S.tq.poses.push(pid); S.tq.ps = ''; render(); var psx = $('#tq-ps'); if (psx) psx.focus(); }
   else if (a === 'tqunpose') { var up = +b.getAttribute('data-id'); S.tq.poses = S.tq.poses.filter(function (x) { return x !== up; }); render(); }
   else if (a === 'tqsave') saveTq();
-  else if (a === 'tqcancel') { S.tq = newQ(); render(); }
-  else if (a === 'tqedit') { var et = getTr().sessions.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]; if (et) { S.tq = { date: et.date, step: et.step, acts: actsOf(et), est: !!et.est, oacts: actsOf(et).join(';'), mins: et.mins, cls: et.cls || '', teacher: et.teacher || '', poses: (et.poses || []).slice(), reflect: et.reflect || '', debrief: et.debrief || '', feedback: et.feedback || '', flag: et.flag || '', share: et.share !== false, remind: !!et.remind, open: 'reflect', ps: '', id: et.id }; render(); window.scrollTo(0, 0); } }
+  else if (a === 'tqcancel') { S.tq = newQ(); S.tqOpen = false; render(); }
+  else if (a === 'tqedit') { var et = getTr().sessions.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]; if (et) { S.tqOpen = true; S.tq = { date: et.date, step: et.step, acts: actsOf(et), est: !!et.est, oacts: actsOf(et).join(';'), mins: et.mins, cls: et.cls || '', teacher: et.teacher || '', poses: (et.poses || []).slice(), reflect: et.reflect || '', debrief: et.debrief || '', feedback: et.feedback || '', flag: et.flag || '', share: et.share !== false, remind: !!et.remind, open: 'reflect', ps: '', id: et.id }; render(); window.scrollTo(0, 0); } }
   else if (a === 'trstart') { var t1 = getTr(); t1.starts[STAGES[t1.stage][0]] = ldate(); setTr(t1); render(); flush(); }
   else if (a === 'trnext') { if (S.trArm !== 'next') { S.trArm = 'next'; render(); } else { var t2 = getTr(); if (t2.stage < 3) { t2.stage++; t2.starts[STAGES[t2.stage][0]] = ldate(); setTr(t2); } S.trArm = null; render(); flush(); } }
-  else if (a === 'tritem') { var t3 = getTr(), ik = b.getAttribute('data-k'); t3.items[ik] = ((t3.items[ik] || 0) + 1) % ASTAT.length; setTr(t3); render(); flush(); }
+  else if (a === 'trlog') { if (S.tqOpen || S.tq.id) { S.tqOpen = false; S.tq = newQ(); } else S.tqOpen = true; render(); window.scrollTo(0, 0); }
+  else if (a === 'trstep') { var sk2 = b.getAttribute('data-k'); S.trStep = S.trStep === sk2 ? '' : sk2; render(); }
+  else if (a === 'trlater') { S.trLater = !S.trLater; render(); }
+  else if (a === 'trasg') { var ak = b.getAttribute('data-k'); S.trAsg = S.trAsg === ak ? '' : ak; render(); }
+  else if (a === 'tritemset') { var t5 = getTr(), ik2 = b.getAttribute('data-k'), iv = +b.getAttribute('data-v'); if (!(iv >= 0 && iv < ASTAT.length) || !/^a[1-4]$/.test(ik2)) return; if (ik2 === 'a4' && (t5.items.a3 || 0) < 3) return; t5.items[ik2] = iv; setTr(t5); S.trAsg = ''; render(); flush(); }
+  else if (a === 'trstepdo') { var dk = b.getAttribute('data-k'); if (!S.tq.id && S.tq.acts.indexOf(dk) < 0) { S.tq.acts.push(dk); S.tq.step = S.tq.acts[0]; } S.tqOpen = true; render(); window.scrollTo(0, 0); }
+  else if (a === 'trgoto') { var gk = b.getAttribute('data-k'), el = document.getElementById('sec-' + gk); if (el) el.scrollIntoView(); }
+  else if (a === 'trdate') { var dk2 = b.getAttribute('data-k'); S.trDate = S.trDate === dk2 ? '' : dk2; render(); }
+  else if (a === 'trdateclear') { var t6 = getTr(), dk3 = b.getAttribute('data-k'); delete t6.dates[dk3]; setTr(t6); S.trDate = ''; render(); flush(); }
   else if (a === 'trtick') { var t4 = getTr(), tk = b.getAttribute('data-k'); t4.ticks[tk] = !t4.ticks[tk]; setTr(t4); render(); flush(); }
   else if (a === 'wipe') { if (confirm('Delete your practice log and journal from this phone? This cannot be undone. Anything already sent to Vicky stays with her until you ask her to delete it.')) { setLog([]); setJr([]); try { localStorage.removeItem(K.tr); } catch (e) {} toast('Log and journal deleted'); render(); } }
   else if (a === 'forget') { if (confirm('Remove your student code from this phone? Your practice log stays.')) { S.id = { code: '', name: '', plan: 'Class', consent: '' }; lsSet(K.id, S.id); S.codeBad = false; render(); } }
@@ -1202,7 +1329,14 @@ function importLog(file) {
       var ji = (d && Array.isArray(d.journal)) ? d.journal : [], jc = getJr(), jseen = {}, jadd = 0; jc.forEach(function (x) { jseen[x.id] = 1; });
       ji.forEach(function (x) { if (x && x.id && x.date && typeof x.text === 'string' && x.text.trim() && !jseen[x.id]) { jc.push({ id: String(x.id), date: String(x.date), when: String(x.when || x.date), kind: ['thought', 'reading', 'free'].indexOf(x.kind) > -1 ? x.kind : 'free', prompt: String(x.prompt || '').slice(0, 300), ref: String(x.ref || ''), text: x.text.slice(0, 5000) }); jadd++; } });
       if (jadd) setJr(jc);
-      if (d && d.train && typeof d.train === 'object' && Array.isArray(d.train.sessions)) { var tc = getTr(), tseen = {}, had = tc.sessions.length; tc.sessions.forEach(function (x) { tseen[x.id] = 1; }); d.train.sessions.forEach(function (x) { if (x && x.id && x.date && x.step && !tseen[x.id]) { if (!x.hist) x.sent = false; x.acts = actsOf(x).filter(function (k) { return STEPS.some(function (z) { return z[0] === k; }); }); if (!x.acts.length) x.acts = [x.step]; tc.sessions.push(x); tadd++; } }); ['starts', 'items', 'ticks'].forEach(function (k) { if (d.train[k] && typeof d.train[k] === 'object') Object.keys(d.train[k]).forEach(function (kk) { if (tc[k][kk] === undefined) tc[k][kk] = d.train[k][kk]; }); }); if (typeof d.train.stage === 'number' && !had) tc.stage = d.train.stage; setTr(tc); }
+      if (d && d.train && typeof d.train === 'object' && Array.isArray(d.train.sessions)) { var tc = getTr(), tseen = {}, fresh = !tc.stage && !Object.keys(tc.starts).length && !Object.keys(tc.items).length && !Object.keys(tc.ticks).length && !Object.keys(tc.dates).length; tc.sessions.forEach(function (x) { tseen[x.id] = 1; }); d.train.sessions.forEach(function (x) { if (x && x.id && x.date && x.step && !tseen[x.id]) { if (!x.hist) x.sent = false; x.acts = actsOf(x).filter(function (k) { return STEPS.some(function (z) { return z[0] === k; }); }); if (!x.acts.length) x.acts = [x.step]; tc.sessions.push(x); tadd++; } }); var okIso = function (v) { return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= '2015-01-01' && v <= '2099-12-31'; };
+        var tsrc = d.train;
+        if (tsrc.starts && typeof tsrc.starts === 'object') ['observing', 'mirroring', 'assisting', 'classes'].forEach(function (k) { if (okIso(tsrc.starts[k]) && tc.starts[k] === undefined) tc.starts[k] = tsrc.starts[k]; });
+        if (tsrc.items && typeof tsrc.items === 'object') ['a1', 'a2', 'a3', 'a4'].forEach(function (k) { var v = tsrc.items[k]; if (typeof v === 'number' && v >= 0 && v <= 3 && v % 1 === 0 && tc.items[k] === undefined) tc.items[k] = v; });
+        if (tsrc.ticks && typeof tsrc.ticks === 'object') CHECKS.forEach(function (c) { if (tsrc.ticks[c[0]] === true && tc.ticks[c[0]] === undefined) tc.ticks[c[0]] = true; });
+        if (tsrc.dates && typeof tsrc.dates === 'object') ['fa', 'iy'].forEach(function (k) { if (okIso(tsrc.dates[k]) && !tc.dates[k]) tc.dates[k] = tsrc.dates[k]; });
+        if (typeof tsrc.stage === 'number' && tsrc.stage >= 0 && tsrc.stage <= 3 && tsrc.stage % 1 === 0 && fresh) tc.stage = tsrc.stage;
+        setTr(tc); sendProgress(); }
       toast((add || !tadd ? add + (add === 1 ? ' practice' : ' practices') : '') + (tadd ? (add ? ', ' : '') + tadd + ' training sessions' : '') + (jadd ? ' and ' + jadd + (jadd === 1 ? ' journal entry' : ' journal entries') : '') + ' restored'); render();
     } catch (e) { toast('That file could not be read'); }
   };
