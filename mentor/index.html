@@ -46,8 +46,28 @@ textarea{min-height:80px;resize:vertical;font-size:15px}
 .sess{background:#fff;border-radius:7px;padding:10px 14px;display:flex;flex-direction:column;gap:3px}
 .sess.f{border-left:3px solid var(--yellow)}
 .legend{display:flex;flex-wrap:wrap;gap:16px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.tile h2{font-size:24px;line-height:30px}
+.srow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--rule);padding:11px 0;color:var(--ink);font:inherit;min-height:46px}.srow:last-of-type{border-bottom:none}
+button.srow{cursor:pointer}.srt{flex:1;min-width:0}.srn{font-size:15px;line-height:21px;color:var(--ink)}
+.mb{display:block;height:6px;border-radius:3px;background:var(--rule);margin-top:6px;overflow:hidden}.mb i{display:block;height:6px;background:var(--navy)}
+.sopen{padding:0 0 12px;display:flex;flex-direction:column;gap:6px}
+.p-out{border:1px solid var(--navy);color:var(--navy);background:transparent}
+.stgs{display:flex;gap:4px}.stg{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:12px;line-height:15px;color:var(--mid)}.stg i{display:block;height:8px;border-radius:4px;background:var(--rule)}.stg i.done{background:var(--t2)}.stg i.now{background:var(--navy)}
+.stats{display:flex;gap:10px;border-top:1px solid var(--rule);padding-top:10px}.stat{flex:1;min-width:0}.sb{font-family:Lora,Georgia,serif;font-size:24px;line-height:30px;color:var(--ink)}
+.prw{position:relative;display:flex;gap:12px}.pn{width:22px;flex:none;position:relative;padding-top:13px}.pbody{flex:1;min-width:0}
+.pn b{display:flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;font-size:12px;font-weight:500;background:var(--rule);color:var(--mid)}
+.pn b.pass{background:var(--gbg);color:var(--gink)}.pn b.cur{background:var(--navy);color:#fff}.pn b.lock{background:var(--card);border:1px solid var(--rule)}
+.pn:not(.last)::after{content:'';position:absolute;left:10px;top:37px;bottom:-13px;width:2px;background:var(--rule)}
+.mods{display:flex;gap:4px}.mods span{flex:1;min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:7px;background:var(--rule);color:var(--mid);font-size:13px;font-weight:500}.mods span.on{background:var(--gbg);color:var(--gink)}
+.hm{display:flex;align-items:center;gap:3px}.hm>span{width:104px;flex:none;font-size:12px;line-height:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hm>i{flex:1;height:18px;border-radius:3px;display:block}
+.hl{display:flex;gap:3px}.hl>i{flex:1;font-style:normal;text-align:center;font-size:10px;line-height:12px;color:var(--mid)}
+.wk{display:flex;gap:3px}.wk>i{flex:1;height:26px;border-radius:3px;display:block}
+.hrow{display:flex;flex-direction:column;gap:6px;padding:4px 0}
+.gtrack{position:relative;height:10px;border-radius:5px;background:var(--rule)}.gfill{height:10px;border-radius:5px;background:var(--navy)}.gm{position:absolute;top:-3px;width:3px;height:16px;background:var(--yellow);box-shadow:0 0 0 1px var(--navy)}
+@media(max-width:1000px){.cols{display:flex;flex-direction:column}.col{display:contents}}
 @media(max-width:800px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:28px;line-height:36px}.guides{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media print{body{background:#fff}.noprint,.gate{display:none!important}.card{break-inside:avoid;background:#F4F1EB;-webkit-print-color-adjust:exact;print-color-adjust:exact}.navy,.bar i,.heat div,.num,.p-now,.p-flag,.p-ok{-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{padding:0}}
+@media print{.cols{display:block}.col{display:block}.col>.card{margin-bottom:12px}body{background:#fff}.p-out{border-color:#1B2B4B}.gm,.gfill,.wk i,.hm i,.mods span,.pn b,.stg i,.mb i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.noprint,.gate{display:none!important}.card{break-inside:avoid;background:#F4F1EB;-webkit-print-color-adjust:exact;print-color-adjust:exact}.navy,.bar i,.heat div,.num,.p-now,.p-flag,.p-ok{-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{padding:0}}
 </style>
 </head>
 <body>
@@ -63,7 +83,7 @@ textarea{min-height:80px;resize:vertical;font-size:15px}
 </div>
 <div id="app" hidden></div>
 <script>
-var CFG = { backend: 'https://script.google.com/macros/s/AKfycbz--Ilg6KJ3cwdhBE9gWd3TM18lkuouNh03i_aEB00pVcqvofxkIovhpOZpyfrtI2PQ/exec', version: '1.0' };
+var CFG = { backend: 'https://script.google.com/macros/s/AKfycbz--Ilg6KJ3cwdhBE9gWd3TM18lkuouNh03i_aEB00pVcqvofxkIovhpOZpyfrtI2PQ/exec', version: '1.1' };
 var KEYNAME = 'ivm-keys-v1', MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'], MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var STAGES = ['Observing', 'Mirroring', 'Assisting with 1 or 2 poses', 'My classes'], SKEYS = ['observing', 'mirroring', 'assisting', 'classes'];
 var STEPS = [['observe','Observing a class'],['mirror','Mirroring'],['mdemo','Mentor demonstrating on me'],['sdemo','Demonstrating myself'],['instruct','Instructing'],['adjd','Hands-on adjusting, directed and watched'],['adja','Assisting with adjustments'],['twohands','Two pairs of hands'],['equip','Setting up and demonstrating equipment'],['asanas','Teaching one or more \u0101sanas'],['entire','Teaching entire classes under supervision'],['prana','Teaching pr\u0101\u1e47\u0101y\u0101ma, observed'],['plans','Talking through my mentor\u2019s lesson plans'],['practice','My own practice, classes and workshops'],['studio','Studio shifts and volunteering']];
@@ -122,6 +142,19 @@ $('gateform').addEventListener('submit', function (ev) {
 });
 
 /* ---------- working things out ---------- */
+var STEP_STAGE = { observe: 0, mirror: 1, mdemo: 2, sdemo: 2, instruct: 2, adjd: 2, adja: 2, twohands: 2, asanas: 3, entire: 3 };
+var SHORTN = { observe: 'Observing', mirror: 'Mirroring', mdemo: 'Demo on me', sdemo: 'Demo myself', instruct: 'Instructing', adjd: 'Adjusting', adja: 'Assisting', twohands: 'Two pairs', equip: 'Equipment', asanas: 'Teach \u0101sanas', entire: 'Teach classes', prana: 'Pr\u0101\u1e47\u0101y\u0101ma', plans: 'Lesson plans' };
+var SHORTSTAGE = ['Observing', 'Mirroring', 'Assisting', 'My classes'];
+var ASUB = ['1000 to 2000 words', 'A 1\u00bd hour class', '1000 to 2000 words', 'Practical, after at least 6 months observing pr\u0101\u1e47\u0101y\u0101ma and passing 3'];
+function isoFromDn(n) { var d = new Date(n * 864e5); return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
+function shortMY(d) { return d ? MS[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) : ''; }
+function plural(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+function dateState(d, kind) {
+  var n = dn(d) - dn(todayIso());
+  if (n < 0) return { t: kind === 'iy' ? 'Overdue' : 'Expired', c: 'p-flag', n: n };
+  if (n <= 60) return { t: n === 0 ? 'Today' : 'In ' + plural(n, 'day', 'days'), c: 'p-flag', n: n };
+  return { t: kind === 'iy' ? 'Current' : 'Valid', c: 'p-ok', n: n };
+}
 function analyse(p) {
   var ss = p.sessions.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }), td = todayIso();
   var g = lsGet('ivm-guides-v1:' + p.name, null) || {}; var G = { h: (g.h || DEF.h).slice(), m: (g.m || DEF.m).slice() };
@@ -130,63 +163,162 @@ function analyse(p) {
   var prog = p.progress, stage = 0;
   if (prog && typeof prog.stage === 'number') stage = prog.stage; else for (var i = 0; i < 4; i++) if (st[i].n) stage = i;
   var starts = {}; SKEYS.forEach(function (k, i) { starts[i] = (prog && prog.starts && prog.starts[k]) || st[i].first || ''; });
+  var items = (prog && prog.items) || {}, ticks = (prog && prog.ticks) || {}, dates = (prog && prog.dates) || {};
   var ts = ss.filter(isTrain), rec = ts.filter(function (e) { return dn(td) - dn(e.date) <= 84; });
-  var steps = MSTEPS.map(function (s) {
-    var k = s[0], hit = ts.filter(function (e) { return actsOf(e).indexOf(k) > -1; }), wk = {};
-    hit.forEach(function (e) { var d = dn(e.date); wk[Math.floor((d + 3) / 7)] = 1; });
-    var rn = rec.filter(function (e) { return actsOf(e).indexOf(k) > -1; }).length;
-    return { k: k, name: s[1], n: hit.length, weeks: Object.keys(wk).length, first: hit.length ? hit[0].date : '', last: hit.length ? hit[hit.length - 1].date : '', rn: rn, share: rec.length ? rn / rec.length : 0 };
+  var first = ts.length ? ts[0].date : '', est = !!first && dn(td) - dn(first) >= 42;
+  var a3 = items.a3 || 0, steps = [];
+  MSTEPS.forEach(function (s, i) {
+    var k = s[0], hit = ts.filter(function (e) { return actsOf(e).indexOf(k) > -1; }), n = hit.length, f = n ? hit[0].date : '', l = n ? hit[n - 1].date : '';
+    var rn = rec.filter(function (e) { return actsOf(e).indexOf(k) > -1; }).length, share = rec.length ? rn / rec.length : 0, si = STEP_STAGE[k], sig, cls = 'p-out', ord, later = false;
+    if (k === 'prana' && !n && a3 < 3) { sig = 'Waiting on assignment 3'; ord = 5; }
+    else if (!n && si !== undefined && si > stage) { sig = 'Later stage'; ord = 6; later = true; }
+    else if (!n) { sig = 'Not started'; ord = 2; }
+    else if ((k === 'observe' && stage >= 1) || (k === 'mirror' && stage >= 2)) { sig = 'Earlier stage'; ord = 4; }
+    else if (rec.length < 4) { sig = 'Started'; cls = 'p-now'; ord = 1; }
+    else if (share < 0.1 && k !== 'mirror' && k !== 'asanas') { sig = 'Thin'; cls = 'p-flag'; ord = 0; }
+    else if (share >= 0.4) { sig = 'Steady'; cls = 'p-ok'; ord = 3; }
+    else { sig = 'Building'; cls = 'p-now'; ord = 1; }
+    steps.push({ k: k, name: s[1], n: n, first: f, last: l, rn: rn, share: share, sig: sig, cls: cls, ord: ord, later: later, i: i, weeks: 0 });
   });
   var last = ss.length ? ss[ss.length - 1].date : '';
   var total = st.reduce(function (a, x) { return a + x.m; }, 0), count = st.reduce(function (a, x) { return a + x.n; }, 0);
-  return { ss: ss, ts: ts, rec: rec, G: G, st: st, stage: stage, starts: starts, steps: steps, last: last, total: total, count: count, prog: prog, td: td };
+  return { ss: ss, ts: ts, rec: rec, G: G, st: st, stage: stage, starts: starts, steps: steps, last: last, total: total, count: count, prog: prog, items: items, ticks: ticks, dates: dates, first: first, est: est, td: td };
 }
-function nextUp(A) {
-  var out = [], td = A.td, a3 = A.prog && A.prog.items ? (A.prog.items.a3 || 0) : null;
-  for (var i = 0; i < A.stage; i++) if (A.st[i].n && A.st[i].m < A.G.h[i] * 60) out.push(['' + STAGES[i] + ' was short', hrs(A.st[i].m) + ' hours against a guide of about ' + A.G.h[i] + '. A guide only, not a pass mark.']);
-  var none = A.steps.filter(function (s) { return !s.n && !(s.k === 'prana' && a3 !== null && a3 < 3); });
-  if (none.length) out.push([none.length + (none.length === 1 ? ' teaching step has' : ' teaching steps have') + ' no sessions', none.map(function (s) { return s.name; }).join(', ') + '.']);
-  if (a3 !== null && a3 < 3) out.push(['Assignment 4 cannot start yet', 'Needs at least 6 months observing pr\u0101\u1e47\u0101y\u0101ma and a pass on assignment 3. Assignment 3 is ' + ASTAT[a3].toLowerCase() + '.']);
-  var thin = A.steps.filter(function (s) { return s.n && A.rec.length >= 4 && s.share < 0.1 && s.k !== 'mirror' && s.k !== 'asanas'; });
-  if (thin.length) out.push(['Thin recently', thin.map(function (s) { return s.name + ' (' + Math.round(s.share * 100) + '%)'; }).join(', ') + ' in the last 12 weeks.']);
-  if (A.last && dn(td) - dn(A.last) >= 21) out.push(['A quiet spell', 'Nothing logged since ' + fd(A.last) + '.']);
-  var cs = A.starts[A.stage]; if (cs && (dn(td) - dn(cs)) / 30.4 > A.G.m[A.stage]) out.push(['Past the guide for this stage', STAGES[A.stage] + ' began ' + fd(cs) + ', more than ' + A.G.m[A.stage] + ' months ago.']);
-  var app = A.ss.filter(function (e) { return e.source === 'app' && dn(td) - dn(e.date) <= 56; });
-  if (app.length >= 3) { var rf = app.filter(function (e) { return e.reflection; }).length; if (rf / app.length < 0.5) out.push(['Reflections are thin', rf + ' of the last ' + app.length + ' logged sessions have a written reflection.']); }
+function attention(A, name) {
+  var out = [], td = A.td;
+  [['fa', 'First Aid certificate', 'Valid to '], ['iy', 'IY(UK) membership', 'Renewal due ']].forEach(function (x) { var d = A.dates[x[0]]; if (d) { var s = dateState(d, x[0]); if (s.n <= 60) out.push([x[1] + (s.n < 0 ? (x[0] === 'iy' ? ' is overdue' : ' has expired') : ' is coming up'), x[2] + fd(d) + '.', s.t]); } });
+  var fl = A.ss.filter(function (e) { return e.flag && e.flag !== 'mentor' && dn(td) - dn(e.date) <= 42; });
+  if (fl.length) out.push([name + ' flagged ' + (fl.length === 1 ? 'a session' : fl.length + ' sessions'), fl.slice(-2).map(function (e) { return fd(e.date); }).join(', ') + '.', 'Flagged']);
+  if (A.last && dn(td) - dn(A.last) >= 21) out.push(['A quiet spell', 'Nothing logged since ' + fd(A.last) + '.', plural(Math.floor((dn(td) - dn(A.last)) / 7), 'week', 'weeks')]);
+  var cs = A.starts[A.stage]; if (cs && (dn(td) - dn(cs)) / 30.4 > A.G.m[A.stage]) out.push(['Past the guide for this stage', STAGES[A.stage] + ' began ' + fd(cs) + ', more than ' + A.G.m[A.stage] + ' months ago.', 'Months']);
+  for (var i = 0; i < A.stage; i++) if (A.st[i].n && A.st[i].m < A.G.h[i] * 60) out.push([STAGES[i] + ' was short', hrs(A.st[i].m) + (hrs(A.st[i].m) === '1' ? ' hour' : ' hours') + ' against a guide of about ' + A.G.h[i] + '. A guide only, not a pass mark.', 'Hours']);
+  var none = A.est ? A.steps.filter(function (s) { return s.sig === 'Not started'; }) : [];
+  if (none.length) out.push([plural(none.length, 'teaching step has', 'teaching steps have') + ' no sessions', none.map(function (s) { return s.name; }).join(', ') + '.', 'No sessions']);
+  var thin = A.steps.filter(function (s) { return s.sig === 'Thin'; });
+  if (thin.length) out.push(['Thin recently', thin.map(function (s) { return s.name + ' (' + Math.round(s.share * 100) + '%)'; }).join(', ') + ' in the last 12 weeks.', 'Thin']);
+  var app = A.ss.filter(function (e) { var a = dn(td) - dn(e.date); return e.source === 'app' && a > 7 && a <= 56; });
+  if (app.length >= 3) { var rf = app.filter(function (e) { return e.reflection; }).length; if (rf / app.length < 0.5) out.push(['Reflections are thin', rf + ' of the last ' + app.length + ' logged sessions have a written reflection.', 'Reflections']); }
   return out.slice(0, 6);
 }
 
 /* ---------- drawing ---------- */
 function card(cls) { return h('div', 'card' + (cls ? ' ' + cls : '')); }
-function row() { return h('div', 'row'); }
-function draw() {
-  $('gate').hidden = true; var root = $('app'); root.hidden = false; root.textContent = '';
-  var p = people[cur], A = analyse(p), wrap = h('div', 'wrap'); root.appendChild(wrap);
-  var top = h('div', 'top'), l = h('div'); l.style.cssText = 'display:flex;flex-direction:column;gap:6px';
-  add(l, h('div', 'eyebrow', 'Iyengar Victoria \u00b7 mentor view \u00b7 read only'), h('h1', '', p.name + ' (trainee)'), h('div', 't', 'Mentor: ' + p.mentor + (A.starts[0] ? ' \u00b7 Training began ' + fd(A.starts[0]) : '') + ' \u00b7 ' + (A.last ? 'Last logged ' + fd(A.last) : 'Nothing logged yet')));
-  var b = h('div', 'btns noprint');
-  if (people.length > 1) { var sel = h('select'); sel.setAttribute('aria-label', 'Choose a trainee'); people.forEach(function (q, i) { var o = h('option', '', q.name); o.value = i; if (i === cur) o.selected = true; sel.appendChild(o); }); sel.addEventListener('change', function () { cur = +sel.value; draw(); }); b.appendChild(sel); }
-  var addb = h('button', 'btn', 'Add another trainee'); addb.addEventListener('click', function () { $('app').hidden = true; $('gate').hidden = false; gatemsg('Enter the key for another trainee.', false); $('key').focus(); });
-  var pr = h('button', 'btn', 'Print summary'); pr.addEventListener('click', function () { window.print(); });
-  var lk = h('button', 'btn', 'Lock'); lk.addEventListener('click', function () { setKeys([]); people = []; $('app').hidden = true; $('gate').hidden = false; gatemsg('Locked. Enter a key to open again.', false); });
-  add(b, addb, pr, lk); add(top, l, b); wrap.appendChild(top);
-  var nu = nextUp(A);
-  // banner
-  var ban = card('navy'); add(ban, h('div', 'eyebrow', 'Where ' + p.name + ' is'), h('h2', '', 'Stage ' + (A.stage + 1) + ' of 4: ' + STAGES[A.stage]));
-  add(ban, h('div', 't', (A.starts[A.stage] ? 'From ' + fd(A.starts[A.stage]) + ' \u00b7 ' : '') + hrs(A.total) + ' training hours logged \u00b7 ' + A.count + ' sessions'));
-  add(ban, h('div', 't', nu.length ? 'First on the list: ' + nu[0][0].toLowerCase() + '.' : 'Nothing stands out at the moment.')); wrap.appendChild(ban);
-  // stages
-  var sg = h('div', 'stages');
-  STAGES.forEach(function (name, i) {
-    var c = card(), s = A.st[i], g = A.G.h[i] * 60, sc = Math.max(g * 1.25, s.m, 1), done = i < A.stage, now = i === A.stage;
-    var hd = h('div'); hd.style.cssText = 'display:flex;justify-content:space-between;gap:8px'; add(hd, h('div', 'eyebrow', (i + 1) + ' \u00b7 ' + name), h('span', 'pill ' + (now ? 'p-now' : done ? (s.m < g ? 'p-flag' : 'p-ok') : 'p-todo'), now ? 'Current' : done ? (s.m < g ? 'Short' : 'Done') : 'Not started'));
-    var bar = h('div', 'bar'), f = h('i'); f.style.width = Math.min(100, Math.round(s.m / sc * 100)) + '%'; var gm = h('b'); gm.style.left = Math.round(g / sc * 100) + '%'; add(bar, f, gm);
-    var mo = now && A.starts[i] ? ' \u00b7 month ' + Math.floor((dn(A.td) - dn(A.starts[i])) / 30.4 + 1) + ' of ' + A.G.m[i] : '';
-    add(c, hd, h('div', '', ''), bar); c.children[1].textContent = hrs(s.m) + ' h'; c.children[1].style.cssText = 'font-family:Lora,Georgia,serif;font-size:26px;line-height:32px';
-    add(c, h('div', 's', s.n + ' sessions' + (s.first ? ' \u00b7 ' + my(s.first) + ' to ' + my(s.last) : '') + mo), h('div', 's', 'Yellow marker: guide of about ' + A.G.h[i] + ' h. A guide only, not a pass mark.')); sg.appendChild(c);
+function pill(text, cls) { return h('span', 'pill ' + (cls || 'p-out'), text); }
+function line(title, sub, pl, plc) {
+  var r = h('div', 'srow'), d = h('div', 'srt'); add(d, h('div', 'srn', title)); if (sub) add(d, h('div', 's', sub)); add(r, d); if (pl) add(r, pill(pl, plc)); return r;
+}
+var OPEN = { later: false, step: '' };
+function tile(A, p) {
+  var c = card('tile'), cur = A.stage, sd = A.starts[cur], days = sd ? dn(A.td) - dn(sd) : -1;
+  var inStage = days < 0 ? '\u2013' : days < 14 ? plural(days, 'day', 'days') : days < 60 ? Math.floor(days / 7) + ' weeks' : Math.floor(days / 30.4) + ' months';
+  var since = A.last ? dn(A.td) - dn(A.last) : -1, sinceT = since < 0 ? '\u2013' : since === 0 ? 'Today' : since < 14 ? plural(since, 'day', 'days') : Math.floor(since / 7) + ' weeks';
+  add(c, h('div', 'eyebrow', 'Where ' + p.name + ' is'), h('h2', '', 'Stage ' + (cur + 1) + ' of 4: ' + STAGES[cur]));
+  var sg = h('div', 'stgs'); STAGES.forEach(function (s, i) { var b = h('div', 'stg'), bar = h('i', i === cur ? 'now' : i < cur ? 'done' : ''), lb = h('span', '', (i + 1) + ' \u00b7 ' + SHORTSTAGE[i]); if (i === cur) lb.style.cssText = 'color:var(--ink);font-weight:500'; add(b, bar, lb); sg.appendChild(b); });
+  var stats = h('div', 'stats'); function stat(big, small) { var d = h('div', 'stat'); add(d, h('div', 'sb', big), h('div', 's', small)); stats.appendChild(d); }
+  stat(inStage, sd ? 'in this stage \u00b7 guide ' + A.G.m[cur] + ' months' : 'no start date yet'); stat(hrs(A.total) + ' h', 'in all \u00b7 ' + plural(A.count, 'session', 'sessions')); stat(sinceT, since < 0 ? 'nothing logged yet' : 'since the last log');
+  add(c, sg, stats);
+  if (sd) add(c, h('div', 's', 'Began ' + fd(sd) + '. The hours and months are a guide, not a pass mark.'));
+  return c;
+}
+function attentionCard(A, p) {
+  var c = card('att'), it = attention(A, p.name);
+  c.appendChild(h('div', 'eyebrow', 'Needs attention \u00b7 ' + it.length));
+  if (it.length) it.forEach(function (x) { c.appendChild(line(x[0], x[1], x[2], 'p-flag')); });
+  else {
+    c.appendChild(h('div', 't', A.est ? 'Nothing stands out. Keep logging and this list will update.' : 'Nothing needs attention yet. It is early days, so the list is kept quiet.'));
+    if (!A.est) {
+      c.appendChild(h('div', 'eyebrow', 'Early conversations'));
+      [['Agree the timing of assignment 1', 'There is no set deadline. Settle it together.'], ['Ask what ' + p.name + ' noticed in the first sessions', 'Reflections help most in the first weeks.'], ['Offer a first chance to take part', 'For example, mirroring from the back of a class or demonstrating one pose.']].forEach(function (x) { c.appendChild(line(x[0], x[1])); });
+    }
+  }
+  return c;
+}
+function pathCard(A) {
+  var c = card('path'); c.appendChild(h('div', 'eyebrow', 'Written work and practical \u00b7 4'));
+  if (!A.prog) { c.appendChild(h('div', 't', 'Nothing received yet. The trainee\u2019s app sends these when she next opens the Training tab online.')); return c; }
+  var a3 = A.items.a3 || 0, firstOpen = -1;
+  ASSIGN.forEach(function (a, i) { var st = A.items[a[0]] || 0, lk = a[0] === 'a4' && a3 < 3; if (firstOpen < 0 && st < 3 && !lk) firstOpen = i; });
+  ASSIGN.forEach(function (a, i) {
+    var k = a[0], st = A.items[k] || 0, lk = k === 'a4' && a3 < 3, nc = lk ? 'lock' : st >= 3 ? 'pass' : (i === firstOpen || st > 0) ? 'cur' : '', nt = lk ? '\u2013' : st >= 3 ? '\u2713' : nc === 'cur' ? '\u25cf' : '';
+    var w = h('div', 'prw'), pn = h('div', 'pn' + (i === ASSIGN.length - 1 ? ' last' : '')), b = h('b', nc, nt); pn.appendChild(b);
+    var body = h('div', 'pbody'); body.appendChild(line(a[1], lk ? 'Needs assignment 3 passed and 6 months observing pr\u0101\u1e47\u0101y\u0101ma' : ASUB[i], lk ? 'Locked' : ASTAT[st], lk ? 'p-out' : st >= 3 ? 'p-ok' : st >= 1 ? 'p-now' : 'p-out'));
+    add(w, pn, body); c.appendChild(w);
   });
-  wrap.appendChild(sg);
-  // guides
+  c.appendChild(h('div', 's', 'Updated ' + (A.prog.updated || '').slice(0, 10) + '.')); return c;
+}
+function stepRow(x) {
+  var open = OPEN.step === x.k, sub = x.n ? plural(x.n, 'session', 'sessions') + ' \u00b7 first ' + shortMY(x.first) + ' \u00b7 last ' + shortMY(x.last) : 'No sessions yet';
+  var r = h('button', 'srow'); r.setAttribute('aria-expanded', open); var d = h('div', 'srt'); add(d, h('div', 'srn', x.name)); if (!x.later) add(d, h('div', 's', sub));
+  if (x.n) { var mb = h('span', 'mb'), i = h('i'); i.style.width = Math.min(100, Math.round(x.share * 100)) + '%'; mb.appendChild(i); d.appendChild(mb); }
+  add(r, d, pill(x.sig, x.cls)); r.addEventListener('click', function () { OPEN.step = open ? '' : x.k; draw(); });
+  var f = document.createDocumentFragment(); f.appendChild(r);
+  if (open) { var o = h('div', 'sopen'); o.appendChild(h('div', 's', x.n ? plural(x.n, 'session', 'sessions') + ' in all. In ' + Math.round(x.share * 100) + '% of the last 12 weeks\u2019 sessions. Last done ' + fd(x.last) + '.' : 'Not done yet.')); f.appendChild(o); }
+  return f;
+}
+function stepsCard(A) {
+  var c = card('steps'), main = A.steps.filter(function (x) { return !x.later; }).sort(function (a, b) { return a.ord - b.ord || a.i - b.i; }), later = A.steps.filter(function (x) { return x.later; });
+  c.appendChild(h('div', 'eyebrow', 'Teaching steps \u00b7 gaps first'));
+  main.forEach(function (x) { c.appendChild(stepRow(x)); });
+  if (later.length) {
+    var t = h('button', 'srow'); t.setAttribute('aria-expanded', OPEN.later); var d = h('div', 'srt'); d.appendChild(h('div', 'srn', plural(later.length, 'step starts', 'steps start') + ' in a later stage')); add(t, d, h('span', 's', OPEN.later ? 'Hide' : 'Show')); t.addEventListener('click', function () { OPEN.later = !OPEN.later; draw(); }); c.appendChild(t);
+    if (OPEN.later) later.forEach(function (x) { c.appendChild(stepRow(x)); });
+  }
+  c.appendChild(h('div', 's', 'The bar is the share of the last 12 weeks\u2019 sessions that included the step. A session counts for every step ticked in it. Thin means under 10%, Steady means 40% or more. Mirroring and Observing belong to earlier stages and are judged by their hours.'));
+  return c;
+}
+function rhythmCard(A) {
+  var c = card('rhy'), td = dn(A.td), mon = td - ((td + 3) % 7), fw = A.first ? dn(A.first) - ((dn(A.first) + 3) % 7) : null, cnt = {};
+  A.ts.forEach(function (e) { var d = dn(e.date), w = d - ((d + 3) % 7); cnt[w] = (cnt[w] || 0) + 1; });
+  var wk = h('div', 'wk'), lab = h('div', 'hl'), prev = '', gap = 0, best = 0; wk.setAttribute('role', 'img'); wk.setAttribute('aria-label', 'Sessions per week for the last 26 weeks');
+  for (var i = 25; i >= 0; i--) {
+    var w = mon - 7 * i, m = isoFromDn(w).slice(5, 7), n = cnt[w] || 0, cell = h('i');
+    if (fw === null || w < fw) cell.style.cssText = 'border:1px dashed var(--rule)';
+    else { cell.style.cssText = n === 0 ? 'background:var(--rule)' : n === 1 ? 'background:var(--navy);opacity:.5' : 'background:var(--navy)'; if (n === 0 && w < mon) { gap++; if (gap > best) best = gap; } else gap = 0; }
+    wk.appendChild(cell); lab.appendChild(h('i', '', m !== prev ? 'JFMAMJJASOND'.charAt(+m - 1) : '')); prev = m;
+  }
+  var cap = 'Each block is a week, most recent on the right. Dark is 2 or more sessions, mid is 1, pale is none.' + (fw !== null && fw > mon - 7 * 25 ? ' Started the week of ' + fd(isoFromDn(fw)) + '. Earlier weeks are dashed.' : '') + (best > 1 ? ' Longest gap in this view: ' + best + ' weeks.' : '') + (A.first && !A.est ? ' Steps by month appears after six weeks of sessions.' : '');
+  add(c, h('div', 'eyebrow', 'Consistency \u00b7 last 26 weeks'), wk, lab, h('div', 's', cap)); return c;
+}
+function heatCard(A) {
+  if (!A.est) return null;
+  var c = card('heat'), y = +A.td.slice(0, 4), m = +A.td.slice(5, 7), mo = [], N = {}, C = {};
+  for (var i = 11; i >= 0; i--) { var mm = m - i, yy = y; while (mm < 1) { mm += 12; yy--; } var key = yy + '-' + ('0' + mm).slice(-2); mo.push(key); N[key] = 0; }
+  MSTEPS.forEach(function (s) { C[s[0]] = {}; });
+  A.ts.forEach(function (e) { var k = e.date.slice(0, 7); if (N[k] === undefined) return; N[k]++; actsOf(e).forEach(function (a) { if (C[a]) C[a][k] = (C[a][k] || 0) + 1; }); });
+  c.appendChild(h('div', 'eyebrow', 'Steps by month \u00b7 last 12 months'));
+  var hl = h('div', 'hl'); hl.style.paddingLeft = '107px'; mo.forEach(function (k) { hl.appendChild(h('i', '', 'JFMAMJJASOND'.charAt(+k.slice(5, 7) - 1))); }); c.appendChild(hl);
+  MSTEPS.forEach(function (s) {
+    var r = h('div', 'hm'); r.setAttribute('role', 'img'); r.setAttribute('aria-label', s[1] + ' by month'); r.appendChild(h('span', '', SHORTN[s[0]]));
+    mo.forEach(function (k) { var i = h('i'), v = N[k] ? (C[s[0]][k] || 0) / N[k] : null; i.style.cssText = v === null ? 'border:1px dashed var(--rule)' : v === 0 ? 'background:var(--rule)' : 'background:var(--navy);opacity:' + (0.2 + 0.8 * Math.min(1, v)).toFixed(2); r.appendChild(i); }); c.appendChild(r);
+  });
+  c.appendChild(h('div', 's', shortMY(mo[0] + '-01') + ' to ' + shortMY(A.td) + '. Darker means a larger share of that month\u2019s sessions. Dashed means no sessions that month.')); return c;
+}
+function hoursCard(A) {
+  var c = card('hrs'); c.appendChild(h('div', 'eyebrow', 'Hours against the guide'));
+  STAGES.forEach(function (n, i) {
+    var s = A.st[i], g = A.G.h[i] * 60, mx = Math.max(s.m, g), ns = !s.m && i > A.stage, d = h('div', 'hrow'), hd = h('div'); hd.style.cssText = 'display:flex;justify-content:space-between;gap:8px;font-size:15px';
+    var l = h('span', '', (i + 1) + ' \u00b7 ' + SHORTSTAGE[i]); if (i === A.stage) l.style.fontWeight = '500';
+    add(hd, l, h('span', 's', (ns ? 'Not started' : hrs(s.m) + ' h') + ' \u00b7 guide ' + A.G.h[i] + ' h'));
+    var tr = h('div', 'gtrack'), f = h('div', 'gfill'), m = h('span', 'gm'); f.style.width = Math.round(s.m / mx * 100) + '%'; m.style.left = 'calc(' + Math.round(g / mx * 100) + '% - 3px)'; add(tr, f, m); add(d, hd, tr); c.appendChild(d);
+  });
+  c.appendChild(h('div', 's', 'The yellow mark is the guide, a stop-gap, not a pass mark. The manual sets no targets. Change the hours in \u201cAdjust the guides\u201d below.')); return c;
+}
+function tickRow(label, on) { return line(label, '', on ? 'Done' : 'Not yet', on ? 'p-ok' : 'p-out'); }
+function dateRow(A, k, label, verb) {
+  var d = A.dates[k], st = d ? dateState(d, k) : null; return line(label, d ? verb + ' ' + fd(d) : 'No date set', st ? st.t : 'Not set', st ? st.c : 'p-out');
+}
+function checksCard(A) {
+  var c = card('chk'); c.appendChild(h('div', 'eyebrow', 'Learning modules and checks'));
+  if (!A.prog) { c.appendChild(h('div', 't', 'Nothing received yet.')); return c; }
+  var mods = h('div', 'mods'); mods.setAttribute('role', 'group'); mods.setAttribute('aria-label', 'Learning modules');
+  var nm = 0; CHECKS.slice(0, 7).forEach(function (q, i) { var on = !!A.ticks[q[0]]; if (on) nm++; var b = h('span', on ? 'on' : '', i + 1); b.setAttribute('aria-label', q[1] + (on ? ', done' : ', not yet')); mods.appendChild(b); });
+  add(c, mods, h('div', 's', nm + ' of 7 modules done.'));
+  function ck(k) { return CHECKS.filter(function (q) { return q[0] === k; })[0]; }
+  add(c, tickRow(ck('rq')[1], !!A.ticks.rq), tickRow(ck('fa')[1], !!A.ticks.fa), dateRow(A, 'fa', 'First Aid expiry', 'Valid to'), dateRow(A, 'iy', 'IY(UK) membership', 'Renewal due'));
+  var ey = h('div', 'eyebrow', 'Ready for the recommendation letter?'); ey.style.marginTop = '8px'; c.appendChild(ey);
+  ['c1', 'c2', 'c3', 'c4'].forEach(function (k) { c.appendChild(tickRow(ck(k)[1], !!A.ticks[k])); }); return c;
+}
+function guidesCard(A, p) {
   var gc = card('noprint'); add(gc, h('div', 'eyebrow', 'Adjust the guides'), h('div', 't', 'These are a stop-gap, because the manual sets no targets. Change the hours or the months to suit the trainee. They are kept in this browser only.'));
   var gg = h('div', 'guides'); STAGES.forEach(function (n, i) {
     [['h', 'hours', 1, 400], ['m', 'months', 1, 36]].forEach(function (q) {
@@ -196,31 +328,25 @@ function draw() {
     });
   });
   var rs = h('button', 'btn', 'Put the guides back'); rs.style.marginTop = '4px'; rs.addEventListener('click', function () { try { localStorage.removeItem('ivm-guides-v1:' + p.name); } catch (e) {} draw(); });
-  add(gc, gg, rs); wrap.appendChild(gc);
-  // next up + steps
-  var g1 = h('div', 'grid'), nc = card('grow'); nc.style.flex = '1 1 440px';
-  nc.appendChild(h('div', 'eyebrow', 'What needs working on next'));
-  if (!nu.length) nc.appendChild(h('div', 't', 'Nothing stands out. Keep logging and this list will update.'));
-  nu.forEach(function (x, i) { var r = row(); r.style.alignItems = 'flex-start'; var d = h('div'); add(d, h('div', 't', x[0]), h('div', 's', x[1])); d.firstChild.style.cssText = 'color:var(--ink);font-weight:500'; add(r, h('span', 'num', i + 1), d); nc.appendChild(r); });
-  var sc2 = card('grow'); sc2.style.flex = '1 1 560px'; sc2.appendChild(h('div', 'eyebrow', 'Teaching steps, each tracked separately'));
-  A.steps.forEach(function (s) {
-    var r = row(), nm = h('div', 't', s.name); nm.style.cssText = 'color:var(--ink);flex:1;min-width:0'; var info = h('div', 's', s.n ? s.n + (s.n === 1 ? ' session' : ' sessions') + ' \u00b7 ' + s.weeks + (s.weeks === 1 ? ' week' : ' weeks') + ' \u00b7 ' + my(s.first) + ' to ' + my(s.last) : 'No sessions yet'); info.style.cssText = 'width:270px;text-align:right';
-    var sig = !s.n ? ['Not started', 'p-todo'] : (s.k === 'mirror' && A.stage >= 2) ? ['Earlier stage', 'p-ok'] : (A.rec.length >= 4 && s.share < 0.1) ? ['Thin', 'p-flag'] : s.share >= 0.4 ? ['Steady', 'p-ok'] : ['Building', 'p-flag'];
-    var pl = h('span', 'pill ' + sig[1], sig[0]); pl.style.cssText = 'width:88px;text-align:center'; add(r, nm, info, pl); sc2.appendChild(r);
-  });
-  sc2.appendChild(h('div', 's', 'A session counts for every step ticked in it. Thin means in under 10% of the last 12 weeks; Steady means in 40% or more. Mirroring belongs to an earlier stage and is judged by its hours.'));
-  add(g1, nc, sc2); wrap.appendChild(g1);
-  // heat map
-  wrap.appendChild(heat(A));
-  wrap.appendChild(monthChart(A));
-  // assignments + note
-  var g2 = h('div', 'grid'), ac = card('grow'); ac.style.flex = '1 1 400px'; ac.appendChild(h('div', 'eyebrow', 'Written work and practical'));
-  if (!A.prog) ac.appendChild(h('div', 't', 'Nothing received yet. The trainee\u2019s app sends these when she next opens the Training tab online.'));
-  else { ASSIGN.forEach(function (a) { var st = A.prog.items[a[0]] || 0, r = row(), n = h('div', 't', a[1]); n.style.cssText = 'flex:1;color:var(--ink)'; add(r, n, h('span', 'pill ' + (st >= 3 ? 'p-ok' : st === 2 ? 'p-ok' : st === 1 ? 'p-flag' : 'p-todo'), ASTAT[st])); ac.appendChild(r); }); ac.appendChild(h('div', 's', 'Updated ' + (A.prog.updated || '').slice(0, 10) + '.')); }
-  var cc = card('grow'); cc.style.flex = '1 1 400px'; cc.appendChild(h('div', 'eyebrow', 'Modules and checks'));
-  if (A.prog) { CHECKS.forEach(function (c) { var on = !!(A.prog.ticks && A.prog.ticks[c[0]]), r = row(), n = h('div', 't', c[1]); n.style.cssText = 'flex:1;color:var(--ink)'; add(r, n, h('span', 'pill ' + (on ? 'p-ok' : 'p-todo'), on ? 'Done' : 'Not yet')); cc.appendChild(r); }); } else cc.appendChild(h('div', 't', 'Nothing received yet.'));
-  add(g2, ac, cc, note(p, A)); wrap.appendChild(g2);
-  // recent
+  add(gc, gg, rs); return gc;
+}
+function draw() {
+  $('gate').hidden = true; var root = $('app'); root.hidden = false; root.textContent = '';
+  var p = people[cur], A = analyse(p), wrap = h('div', 'wrap'); root.appendChild(wrap);
+  var top = h('div', 'top'), l = h('div'); l.style.cssText = 'display:flex;flex-direction:column;gap:6px';
+  add(l, h('div', 'eyebrow', 'Iyengar Victoria \u00b7 mentor view \u00b7 read only'), h('h1', '', p.name + ' (trainee)'), h('div', 't', 'Mentor: ' + p.mentor + (A.starts[0] ? ' \u00b7 Training began ' + fd(A.starts[0]) : '') + ' \u00b7 ' + (A.last ? 'Last logged ' + fd(A.last) : 'Nothing logged yet')));
+  var b = h('div', 'btns noprint');
+  if (people.length > 1) { var sel = h('select'); sel.setAttribute('aria-label', 'Choose a trainee'); people.forEach(function (q, i) { var o = h('option', '', q.name); o.value = i; if (i === cur) o.selected = true; sel.appendChild(o); }); sel.addEventListener('change', function () { cur = +sel.value; OPEN.step = ''; OPEN.later = false; draw(); }); b.appendChild(sel); }
+  var addb = h('button', 'btn', 'Add another trainee'); addb.addEventListener('click', function () { $('app').hidden = true; $('gate').hidden = false; gatemsg('Enter the key for another trainee.', false); $('key').focus(); });
+  var pr = h('button', 'btn', 'Print summary'); pr.addEventListener('click', function () { window.print(); });
+  var lk = h('button', 'btn', 'Lock'); lk.addEventListener('click', function () { setKeys([]); people = []; $('app').hidden = true; $('gate').hidden = false; gatemsg('Locked. Enter a key to open again.', false); });
+  add(b, addb, pr, lk); add(top, l, b); wrap.appendChild(top);
+  var cols = h('div', 'cols'), c1 = h('div', 'col'), c2 = h('div', 'col');
+  function put(col, node, o) { if (!node) return; node.style.order = o; col.appendChild(node); }
+  put(c1, tile(A, p), 1); put(c1, attentionCard(A, p), 2); put(c1, pathCard(A), 3); put(c1, checksCard(A), 9);
+  put(c2, stepsCard(A), 4); put(c2, rhythmCard(A), 5); put(c2, heatCard(A), 6); put(c2, hoursCard(A), 7); put(c2, monthChart(A), 8);
+  add(cols, c1, c2); wrap.appendChild(cols);
+  var g2 = h('div', 'grid'); var gc = guidesCard(A, p), nc = note(p, A); gc.style.flex = '1 1 520px'; add(g2, gc, nc); wrap.appendChild(g2);
   var rc = card(); rc.appendChild(h('div', 'eyebrow', 'Recent sessions the trainee chose to share'));
   A.ss.slice(-10).reverse().forEach(function (e) {
     var d = h('div', 'sess' + (e.flag ? ' f' : '')); add(d, h('div', 's', fd(e.date) + ' \u00b7 ' + e.minutes + ' min \u00b7 ' + e.stage + (e.flag === 'mentor' ? ' \u00b7 mentor raised' : e.flag ? ' \u00b7 flagged by trainee' : '')), h('div', 't', actsOf(e).map(stepName).join(' + ') + (e.cls ? ' \u00b7 ' + e.cls : '')));
@@ -229,20 +355,6 @@ function draw() {
   });
   wrap.appendChild(rc);
   wrap.appendChild(h('div', 's', 'Mentor page ' + CFG.version + ' \u00b7 script ' + (p.v || 'older') + '. Only sessions the trainee chose to send appear here, so sessions kept on her phone are not counted.'));
-}
-function heat(A) {
-  var c = card(); c.appendChild(h('div', 'eyebrow', 'Steps over time'));
-  if (!A.ts.length) { c.appendChild(h('div', 't', 'No sessions yet.')); return c; }
-  var first = A.ts[0].date, mo = [], y = +first.slice(0, 4), m = +first.slice(5, 7), ty = +A.td.slice(0, 4), tm = +A.td.slice(5, 7);
-  while (y < ty || (y === ty && m <= tm)) { mo.push(y + '-' + ('0' + m).slice(-2)); m++; if (m > 12) { m = 1; y++; } }
-  var N = {}, C = {}; mo.forEach(function (k) { N[k] = 0; });
-  A.ts.forEach(function (e) { var k = e.date.slice(0, 7); if (N[k] === undefined) return; N[k]++; actsOf(e).forEach(function (a) { C[a + k] = (C[a + k] || 0) + 1; }); });
-  c.appendChild(h('div', 't', 'Each square is a month. Darker means more of that month\u2019s sessions included the step. Grey means none that month.'));
-  MSTEPS.forEach(function (s) {
-    var r = h('div'); r.style.cssText = 'display:flex;gap:12px;align-items:center'; var n = h('div', 't', s.length ? s[1] : ''); n.style.cssText = 'width:260px;flex:none;color:var(--ink)'; var hm = h('div', 'heat'); hm.setAttribute('role', 'img'); hm.setAttribute('aria-label', s[1] + ' by month');
-    mo.forEach(function (k) { var d = h('div'), v = N[k] ? (C[s[0] + k] || 0) / N[k] : null; if (v === null) d.style.cssText = 'border:1px dashed var(--rule)'; else if (v === 0) d.style.background = 'var(--rule)'; else { d.style.background = 'var(--navy)'; d.style.opacity = (0.25 + 0.75 * Math.min(1, v)).toFixed(2); } hm.appendChild(d); }); hm.style.flex = '1'; add(r, n, hm); c.appendChild(r);
-  });
-  var ax = h('div', 's', my(mo[0]) + ' to ' + my(mo[mo.length - 1])); ax.style.marginLeft = '272px'; c.appendChild(ax); return c;
 }
 function monthChart(A) {
   var c = card(); c.appendChild(h('div', 'eyebrow', 'Hours by month, split by kind of activity'));
